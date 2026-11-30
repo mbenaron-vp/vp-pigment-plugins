@@ -15,6 +15,8 @@ Start from a reference and copy its structure; don't reinvent it:
   - compute small aggregates in JS from a source you already have instead of subscribing to another
   - for a frame with many screens (FRP cockpit: 35 sources, 13 screens), keep a few global sources, and subscribe each screen's sources only while that screen is open: unsubscribe them when the step changes
 - **A data source cannot mix value types.** A text or dimension list property and numeric metrics need separate sources.
+- **Every value in a data source must carry all of its label and selector dimensions.** Otherwise the deploy is refused with "The labels and selectors of this data source must each target a Dimension used by all of its values" (Orgvue, 29 Nov 2026: six of the cockpit's sources and two of the inbox's, for example contract ARR without Version beside a versioned renewal %, and a pipeline metric without Year beside a Year selector). Fix it in the model, not the frame: add a feed metric in `06 Frame feeds` such as `'Contract ARR'[ADD: Version]`, read the feed, and keep any sink on the original input metric through its own binding. Check every source's values against its labels before the first deploy; Orgvue needed nine feeds.
+- **A frame can't navigate.** `href` and `location` are banned by the safe-code rules, so a frame has no Home or Back link. Navigation lives on the boards (the Home board's frame cards and Guide button, `OpenStaticLink`, boards.md) and in Pigment's left nav.
 - **`update_frame` replaces the frame wholesale** and needs the full body, so changing data sources or bindings costs a full resend. `update_frame_body` find-and-replace is cheap for code-only fixes. Get the data sources right first time.
 - **No storage.** Storage APIs (localStorage, sessionStorage, IndexedDB, cookies) are blocked in the sandbox and banned by Pigment's safe-code rules, so a frame remembers nothing between visits: no "tour seen" flag. The tour starts from the Guide button; tell the presenter to use it.
 - Frames are created **private** and the MCP has no field to change it. Mike must untick private in Pigment before anyone else opens it. **`update_frame` (full replace) sets the frame back to private and starts a new draft**, even after Mike has published and unticked it: tell him to publish and untick again. `update_frame_body` also starts a draft but keeps the private setting.
@@ -276,7 +278,7 @@ One cockpit is the minimum. Mike wants a **set of frames per POC**, each in the 
 | Cockpit | The business finance lead | The guided submit journey: drivers, status strip, return reasons, action bar | `assets/examples/reconomy-cockpit/` |
 | Review inbox | The group reviewer | Email-style three panes: folders by status, a thread per submission, the figures behind it, Approve or Return with a reason | `assets/examples/reconomy-inbox/` |
 | CFO story | The CFO and the board | Prezi-style zooming story on one map, every number and sentence from live data; smooth camera, tooltips and drill on every slide | `assets/examples/okea-board-pack-story/` (newest), `assets/examples/reconomy-cfo-story/` |
-| Signature 3D view | Everyone, as the wow moment | A 3D way into the data, chosen laterally from the client's business | `assets/examples/reconomy-world/` |
+| Signature view | Everyone, as the conversation starter | A lateral way into the data that someone doing the buyer's planning job recognises at once; 2D or 3D | `assets/examples/orgvue-renewal-clock/`, `assets/examples/orgvue-dollar-journey/` (2D); `assets/examples/reconomy-world/` (3D globe) |
 
 **Branding per customer.** Each frame starts with a `BRAND` block: name, title, palette, font stack, logo SVG, series colours and labels. A frame for a new customer is that block, a `CFG` block (version names, actuals-to month, stage names) and the bindings. Everything else comes from data.
 
@@ -353,16 +355,27 @@ Mike's test: "a Prezi kind of zooms into itself cleverly rather than zooming in 
   - Keep any accent line inside the card's rounded corners: a full-width strip on a rounded card looks clipped.
 - **Read only.** The decisions slide is generated from the data: the worst variance, absorbed cost, returned stages, FX exposure.
 
-### Signature 3D view: think laterally per POC
+### Signature view: think laterally per POC
 
-Don't default to a map. Mike: "it can be anything really that allows you to interface with the data in a fun, 3D capacity... think laterally for each opportunity". Before building, offer Mike three metaphors drawn from the client's business and pick one together:
+Don't default to a map, and it needn't be 3D. Reconomy (Nov 2026): "it can be anything really that allows you to interface with the data in a fun, 3D capacity... think laterally for each opportunity". Orgvue (30 Nov 2026) sharpened it:
+- "I never said it had to be 3D. I just said it needs to have a little bit of lateral thinking."
+- It must not be unrelated to the business. A 3D "revenue engine" was "hella weird"; concepts with no visible link to the client got "What's that gotta do with Orgvue?"; and metaphors lifted from his own passing examples (an airport, a factory) were "over-indexing".
+- Where the business is hard to make specific (SaaS), a striking, drillable picture of the buyer's planning job is enough: "a really cool revenue flow diagram... that will resonate with someone who's doing SaaS sales revenue planning".
+
+**Process:** sketch three or four ideas as working, interactive 2D pages on the model's real numbers (hover, click to drill, a version toggle), all on one private Artifact, and let Mike pick. He may pick more than one: Orgvue got both the renewal clock and a dollar's journey. The Orgvue sketch page is `assets/examples/signature-sketches/revenue-flow-options.html`. Then build each pick as its own frame, one fork per frame (below), and add its card to Home.
+
+Starting points by business. They are prompts, not templates: start from how this client and this buyer actually plan.
+- SaaS: a renewal clock (12 months of renewals on a clock face, ARR at risk in the centre), a dollar's journey (a revenue dollar as 100 cents down to EBITDA), an ARR-bridge Sankey that runs on into the P&L, the acquisition-and-retention bowtie
 - payments: the card or terminal exploded into layers you zoom into (interchange, scheme fees, merchant pricing), or a network of transactions
 - recycling or circular economy: a loop that material flows round, with stations per division and leaks for absorbed cost
-- SaaS: a city of customers (height ARR, colour churn risk)
 - manufacturing: the line as a 3D conveyor; retail or hospitality: the floor plan
 - professional services: a skyline of offices and teams with utilisation as lit windows
 - construction or property: the building, floor by floor
 - a globe only when the model really is by country (Reconomy: Entity.Country, Scheme.Country)
+
+How the Orgvue frames are built (inline SVG, no libraries):
+- **Renewal clock** (`assets/examples/orgvue-renewal-clock/`): 12 sectors from the selected version's first plan month (Is Plan), one ring per region read from the list, a dot per contract sized by ARR and coloured by the renewal % used (leadership override, else the account manager's view), a coral arc per month for ARR × (1 − %), and the totals in the centre. A slider previews a new % locally; Save writes the AM view, or the override where one is set (two sinks). Three data sources plus two list subscriptions.
+- **A dollar's journey** (`assets/examples/orgvue-dollar-journey/`): a strip of revenue streams, 100 coins dealt to the P&L lines by largest remainder, a receipt of cents per line with the change against a second version, and click-to-drill to departments, mapped month by month so a department move splits correctly. Revenue, cost and EBITDA lines are told apart by sign and an Is Subtotal property, with no line names in the code. Five sources, read only.
 
 How the Reconomy globe is built, reusable for any model with a Country property:
 - **Rendering:** canvas 2D with its own 3D maths, no libraries. Orthographic projection, dot-matrix continents sampled from coarse reference polygons (a finer set builds lazily on zoom), graticule, atmosphere glow, devicePixelRatio aware, requestAnimationFrame stopped in cleanup.

@@ -9,7 +9,7 @@ Builds a Pigment demo or POC app for a named prospect. It sits on top of Pigment
 
 - the client story
 - the VantagePoint look
-- a set of branded frames: a guided cockpit with click-to-explain, a review inbox, a zooming CFO story and a signature 3D view chosen for the client
+- a set of branded frames: a guided cockpit with click-to-explain, a review inbox, a zooming CFO story and a signature view chosen laterally for the client (2D is fine)
 - a demo script that teaches Mike the model, then the clicks
 - the test pass
 
@@ -33,7 +33,10 @@ The bar:
 | `assets/examples/reconomy-inbox/` | Review inbox: email-style approve or return with a reason |
 | `assets/examples/okea-board-pack-story/` | CFO story, newest: one smooth zoom curve at an even pace, tooltips and drill on every slide |
 | `assets/examples/reconomy-cfo-story/` | CFO story, first version: Prezi-style nested zoom over live numbers |
-| `assets/examples/reconomy-world/` | Signature 3D view, here a canvas globe driven by the model's Country properties |
+| `assets/examples/signature-sketches/` | Four interactive SaaS revenue sketches on one page (ARR Sankey, bowtie, dollar's journey, renewal clock): the way to offer Mike signature-view options |
+| `assets/examples/orgvue-renewal-clock/` | Signature view, 2D: renewals on a clock face, with preview and save of the renewal view |
+| `assets/examples/orgvue-dollar-journey/` | Signature view, 2D: a revenue dollar as 100 cents down to EBITDA, drill to departments |
+| `assets/examples/reconomy-world/` | Signature view, 3D: a canvas globe driven by the model's Country properties |
 | `assets/examples/trust-payments-spm-cockpit/` | An earlier complete frame to copy from |
 
 ## Two modes
@@ -294,6 +297,11 @@ Before building, write `story.json` in the client folder. Every piece of explana
   - FILTER can't take a metric with dimensions the target lacks; use `IF(cond, x)[REMOVE: ...]`.
   - Text roll-ups use `[REMOVE TEXTLIST: ...]`.
   - Previous week or version: `[SELECT: Version - 1]`.
+  - Comparisons bind before + and −: write `A > (B - 6)`, never `A > B - 6` (error "cannot all be converted to Boolean").
+  - `NOT(ISDEFINED(x[SELECT: Month + n]))` returns nothing, because the result is sparse; count months with CUMULATE instead.
+  - Adding a version-less BY result to versioned metrics silently drops the version-less term: give it Version first (`IF('Is Plan', ...)`).
+  - `Metric[BY SUM: 'Mapping metric']` with a Department × Month mapping aggregated the months away; use `IF('Mapping' = 'Target list', value)[REMOVE SUM: Department]`.
+  - POWER needs its arguments' dimensions to nest; add the missing one with `[ADD: Month]`.
 
 ### Phase 4a - Boards (the VP look)
 
@@ -310,9 +318,10 @@ Read `references/boards.md` first. In short:
 
 ### Phase 4b - Frames
 
-Read `references/frames.md` first. Every POC gets the frame set ("The POC frame set"): the cockpit, a review inbox, a zooming CFO story and a signature 3D view, each with a `BRAND` block for the client. For the 3D view, offer Mike three metaphors drawn from the client's business before building; don't default to a map. Key points:
+Read `references/frames.md` first. Every POC gets the frame set ("The POC frame set"): the cockpit, a review inbox, a zooming CFO story and a signature view, each with a `BRAND` block for the client. For the signature view, show Mike three or four interactive sketches on the model's numbers in one Artifact, drawn from the client's business or the buyer's planning job. It needn't be 3D, and it must not be unrelated to the business; don't default to a map. Key points:
 - Start from the Reconomy examples (`assets/examples/reconomy-*`); the cockpit's README says which functions to lift.
 - Keep to 10 or fewer live subscriptions and no mixed value types in a source.
+- Every value in a data source must carry all its label and selector dimensions: add `[ADD: Dim]` feed metrics in `06 Frame feeds` before the first deploy (`references/frames.md`).
 - Test locally with the harness before sending. Where Python is available, build the body, config and harness with `assets/examples/frame-build-kit/`; the build refuses a body that breaks Pigment's safe-code rules.
 - **Design in an Artifact** (Mike, Nov 2026): publish the kit's `design.html` (the frame's real code on mock data) as a private Artifact and give Mike the link. He restyles it in claude.ai; pull it back with `pull_design.py` and deploy only the changed lines with `deploy_edits.py` (`references/frames.md`, "Design in an Artifact, deploy to the frame").
 - The frame is private until Mike unticks it, and the first write asks permission.

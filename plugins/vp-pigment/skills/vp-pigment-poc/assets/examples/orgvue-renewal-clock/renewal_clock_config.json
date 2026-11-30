@@ -1,0 +1,160 @@
+{
+ "name": "Renewal clock",
+ "bindings": [
+  {
+   "type": "List",
+   "name": "versionList",
+   "listId": "e931af63-5ad2-4613-a2c3-4c9eaa36663f"
+  },
+  {
+   "type": "List",
+   "name": "monthList",
+   "listId": "7d07e80c-9e42-4a6d-9442-2ff29f55e7de"
+  },
+  {
+   "type": "List",
+   "name": "contractList",
+   "listId": "91dc4875-8e4e-472f-acda-0e258a517922"
+  },
+  {
+   "type": "List",
+   "name": "regionList",
+   "listId": "a3640955-1aa9-4ca7-94a2-b53558af0e4a"
+  },
+  {
+   "type": "ListProperty",
+   "name": "conRegionProp",
+   "listId": "91dc4875-8e4e-472f-acda-0e258a517922",
+   "listPropertyTechnicalName": "region_AU9BD5"
+  },
+  {
+   "type": "ListProperty",
+   "name": "conMonthProp",
+   "listId": "91dc4875-8e4e-472f-acda-0e258a517922",
+   "listPropertyTechnicalName": "renewal_month_J0VL0Y"
+  },
+  {
+   "type": "ListProperty",
+   "name": "conAmProp",
+   "listId": "91dc4875-8e4e-472f-acda-0e258a517922",
+   "listPropertyTechnicalName": "account_manager_N48AT2"
+  },
+  {
+   "type": "ListProperty",
+   "name": "monthYearProp",
+   "listId": "7d07e80c-9e42-4a6d-9442-2ff29f55e7de",
+   "listPropertyTechnicalName": "_year_FEF8QX"
+  },
+  {
+   "type": "Metric",
+   "name": "mContractArr",
+   "metricId": "fe01fe9f-c596-40eb-add5-7b219124480e"
+  },
+  {
+   "type": "Metric",
+   "name": "mAmView",
+   "metricId": "281b1746-a9a4-42e6-95ca-450634a3eb13"
+  },
+  {
+   "type": "Metric",
+   "name": "mOverride",
+   "metricId": "f7f807a6-a132-46a5-aee7-7b2488fb51a6"
+  },
+  {
+   "type": "Metric",
+   "name": "mFinalPct",
+   "metricId": "a65ed527-11dc-433e-bff6-f97119ee8d4c"
+  },
+  {
+   "type": "Metric",
+   "name": "mIsPlan",
+   "metricId": "eb87162e-5c31-4a6b-a435-496bf0b170d3"
+  }
+ ],
+ "dataSources": [
+  {
+   "name": "dsRenew",
+   "labels": [
+    {
+     "binding": "conRegionProp"
+    },
+    {
+     "binding": "conMonthProp"
+    },
+    {
+     "binding": "contractList"
+    },
+    {
+     "binding": "versionList"
+    }
+   ],
+   "selectors": [
+    {
+     "binding": "versionList"
+    }
+   ],
+   "values": [
+    {
+     "binding": "mContractArr"
+    },
+    {
+     "binding": "mAmView"
+    },
+    {
+     "binding": "mOverride"
+    },
+    {
+     "binding": "mFinalPct"
+    }
+   ]
+  },
+  {
+   "name": "dsPlan",
+   "labels": [
+    {
+     "binding": "monthYearProp"
+    },
+    {
+     "binding": "monthList"
+    },
+    {
+     "binding": "versionList"
+    }
+   ],
+   "selectors": [
+    {
+     "binding": "versionList"
+    }
+   ],
+   "values": [
+    {
+     "binding": "mIsPlan"
+    }
+   ]
+  },
+  {
+   "name": "dsAM",
+   "labels": [
+    {
+     "binding": "contractList"
+    }
+   ],
+   "selectors": [],
+   "values": [
+    {
+     "binding": "conAmProp"
+    }
+   ]
+  }
+ ],
+ "dataSinks": [
+  {
+   "name": "amViewSink",
+   "binding": "mAmView"
+  },
+  {
+   "name": "overrideSink",
+   "binding": "mOverride"
+  }
+ ]
+}

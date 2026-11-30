@@ -80,6 +80,8 @@ On most views, **`dataColumnsWidth` is ignored on boards**: every data column re
 
 Read the value field ids with `get_views` (include `Values`). Always set `rowHeaderColumnWidths` for each row pivot, and `rowHeight` (Medium) at the same time.
 
+**List views** (a List block shown as a grid, such as a renewal list or positions list) are sized with `listColumnWidths` in `update_view_grid_layout`: one entry per property column, its `valueFieldId` being the property column's id from `get_views` (Orgvue, Nov 2026).
+
 ```
 update_view_grid_layout(viewId, layout = {
   rowHeight: "Medium",
@@ -141,6 +143,7 @@ Then measure in the browser (`getBoundingClientRect` on a header cell, or a zoom
 - Set each board's page defaults to the story's opening case.
 - **Grouping pages merge into the dimension's selector.** A view paged by Employee > Location or Month > Year shows up as the board's Location or Year selector, so one selector drives views paged by the dimension and by the grouping.
 - **A Month > Year grouping page adds a Year selector defaulting to All.** Set the board's Year default (FY 26 or the story year) in the same pass, or charts plot every month of every year.
+- **A board Month page is a separate selector from a `Month > Year` grouping page.** Set the Month page's adaptive mode to All, or it lists only the months that have data (Orgvue).
 - **Pin a view to one item with a hidden page:** give the view a page on the dimension, then set that board page to `pageDisplayMode: Hide` with a default. This is how one sign-off view shows a different stage on every board.
 - `update_board_page_configurations` rejects a page no view on the board exposes. After removing widgets, re-read the board's pages before setting defaults.
 - A single-select Version selector can still default to two items (`singleModality: false`, Actual + Budget) for a multi-year view, when the versions don't overlap in time.
@@ -176,7 +179,8 @@ Logo (Image widget, Fit, white background, alt text, from the client's own site:
 - "At a glance" H2 and the main KPI strip, then a league table and chart by entity.
 - "The round in N steps" H2 and **one card for every board** in demo order, six per row at w2 h7 (Card layout, title "1  Overview" and a one-line description). Colour the cards by act (for example blue for the model, teal for the planning round, green for the tracker).
 - "Round status" H2: round progress KPI, sign-offs by status KPI, progress by entity chart.
-- An "Under the bonnet" card for the archive folder, and the cockpit frame card last.
+- An "Under the bonnet" card for the archive folder, then a **"Views for the room"** section (bold H2 and its italic line) with one Card per frame: `OpenStaticLink`, the client's accent colour, three per row at w4 h10, and a row of two at w6. Orgvue's Home has five: cockpit, review inbox and board pack story, then the renewal clock and a dollar's journey.
+- **The logo must be a hosted image URL.** `imageUrl` is capped at 2,048 characters, and a data URI doesn't render on the board even when it is accepted (Orgvue, 29 Nov 2026: a URL-encoded SVG wordmark saved but showed nothing). Use an image the client's own site serves; the `og:image` brand tile (`meta[property="og:image"]` on their home page) is usually a clean, square logo.
 - Home keeps its title box. Its section headers ("At a glance", "The round in N steps", "Round status") follow the header standard: bold H2 with an italic instruction beside it.
 - No subtitle paragraph and no footer.
 
@@ -239,16 +243,22 @@ Standard in every POC (SKILL.md non-negotiable 18).
 | Text | Jake Graphite #181818 | Grey_100 |
 | Second series | John Violet #96A0FF / Anton Slate #2D4E71 | Violet_50 / Grey_80 |
 
-### Conditional formatting works if the condition is flattened
+### Conditional formatting: one key per condition type (changed Nov 2026)
 
-`update_view_formatting` rejects the documented nested shape (`condition.mcpNumberComparisonCondition`), first asking for `kind` and then for `varOperator`. Put the fields directly on `condition` and give both `varOperator` and `operator`:
+`update_view_formatting` now takes a `condition` holding one key for its type, and rejects the older flattened `kind` / `varOperator` shape (Orgvue, 29 Nov 2026):
 
 ```
-"condition": {"kind": "NumberComparison", "varOperator": "LessThan", "operator": "LessThan", "value": 0}
-"condition": {"kind": "Text", "varOperator": "EqualTo", "operator": "EqualTo", "text": "Approved"}
-"condition": {"kind": "ColorScale", "minValue": 0, "midValue": 0.5, "maxValue": 1,
-              "minColor": "Red_20", "midColor": "Yellow_30", "maxColor": "Green_50", "applyTo": "Background"}
+"condition": {"numberComparison": {"operator": "LessThan", "value": 0}}
+"condition": {"textComparison": {"operator": "EqualTo", "value": "Approved"}}
+"condition": {"booleanComparison": {"operator": "EqualTo", "value": true}}
+"condition": {"empty": {"operator": "IsEmpty"}}
+"condition": {"colorScale": {"minValue": 0, "midValue": 0.5, "maxValue": 1,
+              "minColor": "Red_20", "midColor": "Yellow_30", "maxColor": "Green_50", "applyTo": "Background"}}
 ```
+
+- Text operators are `EqualTo`, `NotEqualTo`, `Contains` and so on, never `Equals`.
+- A colour scale ignores the override's `style`: leave it empty and put the colours on the condition.
+- `numberRange`, `dateComparison` and `dateRange` follow the same pattern. The shape has changed once already, so if a call is refused, read the tool's schema rather than retrying old examples.
 
 Target a calculated item (a variance column) with its pivot id and the calculated item's id as the Modality. Overrides replace the view's formatting wholesale, so resend any you want to keep.
 
@@ -259,6 +269,8 @@ Target a calculated item (a variance column) with its pivot id and the calculate
 - Remove a version from a board's page selector when a view makes no sense for it (Budget has no previous round).
 - KPI views over a snapshot metric (headcount) need a hidden-dimension aggregation of Avg (or Last) on time, or they add twelve months together.
 - A balance (closing WIP) on a grid with a month total needs a LastNonBlank aggregation on the month pivot for that value.
+- **Totals that would add currencies:** set the pivot aggregation to `Blank` on that pivot (Orgvue: a trial balance by subsidiary in local currency, subsidiaries on columns), and put the reporting-currency chart beside it for the total.
+- **A variance % calculated item on a currency metric inherits the currency format** and shows ($0). Show the money variance only, or build a percentage metric with its own format (Orgvue P&Ls).
 - A chart on a dimension whose display property is a code (grade "9") shows codes on the axis: set the pivot's `customDisplayProperty` (for example "Job Title").
 - An input grid whose input columns are empty at baseline (an Approve tick box) needs `showEmptyColumns: true`, or the columns the presenter has to click are hidden.
 - **No chart or KPI opens at £0.** A what-if delta (cost increase since actuals, amount passed on to customers, change against budget) is zero until someone moves a lever, so on opening it shows an empty chart and a £0 tile and looks broken. Seed a realistic non-zero baseline input so every chart has bars on opening (Reconomy, Nov 2026: a 3% haulier rate rise from January). The seeded value is now part of the baseline: record it in the build spec, the demo script's reset table and the morning-of checklist, and have the demo move it on from there (3% to 5%) rather than from zero.
