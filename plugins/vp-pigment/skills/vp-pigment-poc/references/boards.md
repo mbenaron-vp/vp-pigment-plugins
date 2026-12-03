@@ -177,7 +177,8 @@ The instruction is the same with `"bold": false, "italic": true, "fontSize": "No
 
 Mike's verdict on the Orgvue boards: they "look good but ultimately there's a lot going on". The standard (signed off from four mock-ups: as built, dividers, imagery, both; he chose both):
 
-1. **A thin divider before every section header**, the first one too (straight after the KPI strip): a Spacer widget, `spacerConfig: {mode: "Divider"}`, x0 w12 h1. Shift everything below down one row.
+1. **A thin divider before every section header**, the first one too (straight after the KPI strip): a Spacer widget, `spacerConfig: {mode: "Divider"}`, x0 w12 **h2**, so the line sits in a band of space with room above and below it. At h1 the line touched the content on both sides; Mike still found it "quite close together".
+1b. **A blank row under every section header:** a Spacer widget, `spacerConfig: {mode: "Spacer"}`, x0 w12 h1, between the header row and the section's widgets.
 2. **An image tile beside every section header**, the Box "Sign-off" header included: an Image widget x0 w1, the header's height, `objectFit: "Fit"`, no border, no title, alt text = the section name. Move the header one column right (same width; a full-width Box becomes x1 w11) and its instruction one column right and one narrower.
 3. **A brand banner under the nav bar, above the KPI strip**, on every story board (not Home, which has its own title box): an Image widget x0 w12 h4, `objectFit: "Fill"`, showing an eyebrow ("DECEMBER REFORECAST · FY 27") and the board's name on the client's colours, with their real mark (traced, never invented).
 
