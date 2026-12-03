@@ -173,6 +173,20 @@ The text widget shape for `update_board_widgets`:
 
 The instruction is the same with `"bold": false, "italic": true, "fontSize": "Normal"`, at x 2, width 10. Reference: Reconomy app `0e12a5ce-8b90-48b5-9fb0-c786e53c76ad`, board 1 `01488672-c031-4512-8b3c-5de15f8d9020` (header widget `7fdf0487` at x0 w2, instruction widget `aa4ec056` at x2 w10).
 
+## Dividers and imagery (Mike, Orgvue 3 Dec 2026)
+
+Mike's verdict on the Orgvue boards: they "look good but ultimately there's a lot going on". The standard (signed off from four mock-ups: as built, dividers, imagery, both; he chose both):
+
+1. **A thin divider before every section header**, the first one too (straight after the KPI strip): a Spacer widget, `spacerConfig: {mode: "Divider"}`, x0 w12 h1. Shift everything below down one row.
+2. **An image tile beside every section header**, the Box "Sign-off" header included: an Image widget x0 w1, the header's height, `objectFit: "Fit"`, no border, no title, alt text = the section name. Move the header one column right (same width; a full-width Box becomes x1 w11) and its instruction one column right and one narrower.
+3. **A brand banner under the nav bar, above the KPI strip**, on every story board (not Home, which has its own title box): an Image widget x0 w12 h4, `objectFit: "Fill"`, showing an eyebrow ("DECEMBER REFORECAST · FY 27") and the board's name on the client's colours, with their real mark (traced, never invented).
+
+**The images:**
+- Tiles are 96×96 icons on a rounded tint square in the client's palette, one per topic (ARR bridge, renewals, streams, pipeline call, capacity, positions, cost lines, ledger, two P&Ls, realign, close the round, sign-off, steps, status). The banner is 2000×110 with the text vertically centred, so a cover crop on a wider screen doesn't cut it. Generator: `assets/examples/board-imagery/make_images.py` (Orgvue palette and icons; change the palette, titles and icons per client).
+- **Render to PNG; never host SVG.** `raw.githubusercontent.com` serves `.svg` as `text/plain` with a sandbox CSP, so it doesn't display; `.png` is served as `image/png`. Render each SVG with headless Edge (about 10 s per image): `msedge --headless=new --disable-gpu --hide-scrollbars --force-device-scale-factor=2 --default-background-color=00000000 --window-size=<w>,<h> --screenshot=<out.png> file:///<in.svg>`.
+- **Host them in Mike's public repo `mikebenaron/vp-pigment-image-hosting`**, one folder per client (`orgvue/`), and link the raw URL: `https://raw.githubusercontent.com/mikebenaron/vp-pigment-image-hosting/main/<client>/<file>.png`. The Image widget needs a public URL of at most 2,048 characters; artifacts and the plugin repo are private and won't work. Git on Mike's machine signs in as `mbenaron-vp`, which was added as a collaborator on 3 Dec 2026.
+- **Apply it with one `update_board_widgets` call per board**, recomputing every position from `get_board`. Every moved widget must be resent with its full config (a View widget without `viewWidgetConfig` is rejected). One agent per board in parallel works well: give each the board id, banner file and header-to-tile map.
+
 ## The Home board
 
 Logo (Image widget, Fit, white background, alt text, from the client's own site: find it with `document.querySelectorAll('img')` on their home page) at x0 w2 h4, the navy title box at x2 w8 h4, and Guide at x10 w2 h4. Then:

@@ -124,6 +124,7 @@ Deliberate overrides of Pigment's board guidance, for demo apps only:
    - no raw metric names on screen
    - no big white space (and no grid widget wider than its columns: fit the widget to the grid, give the spare width to the chart beside it)
    - whole pounds at line level
+   - **calm, not widget-heavy** (Mike, Orgvue 3 Dec 2026): a thin divider before every section, an image tile beside every section header, and a brand banner under the nav bar (`references/boards.md`, "Dividers and imagery")
    - checked in the browser
 5. **Navigation on every board:** Back, Home, step marker ("Step 3 of 7"), Next, Guide. Demos run with the side panel closed.
 6. **Everything drillable.** On boards, every KPI and chart has a drill grid. In the frame, every headline number opens its explanation.
@@ -169,6 +170,7 @@ Deliberate overrides of Pigment's board guidance, for demo apps only:
     - a **Workflow tracker** board as the last step: progress KPI, count by status, colour-coded status heatmap, stacked bar by stage, progress by entity, and the full review-and-approve grid
     - seeded data that tells a story (one entity ahead, one behind, one item returned with a comment that ties to the variance story)
     Pattern in `references/boards.md`.
+20. **Actuals come in through a transaction list that looks and feels like the client's source system** (Mike, Orgvue 3 Dec 2026). A NetSuite client gets a NetSuite-style transaction list (a saved search: internal ID, date, period, subsidiary, account, department, vendor, memo, amount in transaction currency); HiBob gets a typical HiBob people report; Salesforce an opportunity report. For operational data (Snowflake, a CRM extract) build a list that roughly feels right. Metrics aggregate the list (`skill:creating-transaction-lists`); never load actuals straight into a metric. This is what makes the drill story work: from a P&L or KPI cell down to the lines the client recognises from their own system. Show the list on a board, in its source system's column order and names.
 19. **Every POC has a custom agent named for the client** (Mike, OKEA 23 Nov 2026: "absolutely standard for all demos going forward"). A Pigment custom agent ("<Client> <process> assistant") in AI Chats, active for every member of the app. Its instructions say who it helps and how to answer (the client's words, always say the round, period and entity, formula in words plus live values plus the board, never change data). Its knowledge is a condensed Part 1 of the demo script with that day's live numbers. It has four starters, led by the story's headline "why did X move?" question. Starter 1 is tested against the demo script before the call, and the agent has a two-minute moment in the demo. Pattern in `references/agent.md`.
 
 ## Single source of truth: the story file
@@ -287,7 +289,7 @@ Before building, write `story.json` in the client folder. Every piece of explana
 - **Demo controls** are small input metrics: lever values, phasing shifts, scenario selector. The frame writes to these through data sinks.
 - **Frame feeds:** one small metric per frame data source, shaped to exactly what the frame reads, well under 1,000 rows.
 - **Baseline:** snapshot "Demo baseline" before the first rehearsal.
-- **Loading data:** real data from cleaned files; keep the transformation script in the client folder.
+- **Loading data:** real data from cleaned files; keep the transformation script in the client folder. Actuals always land in a source-shaped transaction list first (non-negotiable 20), even when illustrative.
 - **Cheaper loads:** `set_metric_input` matches rows by the list's display property, so temporarily switch a long-named list to display a short code, load, then switch back.
 - **Illustrative earlier rounds:** put a formula on the INPUT metric, check it, then `copy_formula_as_user_inputs` to freeze it as inputs.
 - **Check the client's version blocks before loading them** and log each fix.
