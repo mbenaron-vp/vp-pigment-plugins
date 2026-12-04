@@ -1,0 +1,169 @@
+{
+ "name": "A dollar's journey",
+ "bindings": [
+  {
+   "type": "List",
+   "name": "versionList",
+   "listId": "e931af63-5ad2-4613-a2c3-4c9eaa36663f"
+  },
+  {
+   "type": "List",
+   "name": "monthList",
+   "listId": "7d07e80c-9e42-4a6d-9442-2ff29f55e7de"
+  },
+  {
+   "type": "List",
+   "name": "saasLineList",
+   "listId": "996a1c74-e7e5-4af7-872f-d3ddb2e670c5"
+  },
+  {
+   "type": "List",
+   "name": "streamList",
+   "listId": "a448ea51-cb98-4022-aa57-8cbf78c01bfc"
+  },
+  {
+   "type": "List",
+   "name": "departmentList",
+   "listId": "46ba9b37-0a8e-427c-aed3-d3e0a8fa1595"
+  },
+  {
+   "type": "Metric",
+   "name": "mSaasPL",
+   "metricId": "2766c951-c8d6-48d5-bf8a-7108c77f3788"
+  },
+  {
+   "type": "Metric",
+   "name": "mStream",
+   "metricId": "995382c6-310f-4f50-947d-18c79cd79381"
+  },
+  {
+   "type": "Metric",
+   "name": "mCost",
+   "metricId": "86f2ed7e-7037-49d9-8497-29207032a863"
+  },
+  {
+   "type": "Metric",
+   "name": "mDeptLine",
+   "metricId": "04b0482a-25f7-4d78-acc0-90c9358a19e9"
+  },
+  {
+   "type": "ListProperty",
+   "name": "pSubtotal",
+   "listId": "996a1c74-e7e5-4af7-872f-d3ddb2e670c5",
+   "listPropertyTechnicalName": "is_subtotal_VMRWM0"
+  }
+ ],
+ "dataSources": [
+  {
+   "name": "dsPL",
+   "labels": [
+    {
+     "binding": "saasLineList"
+    },
+    {
+     "binding": "versionList"
+    }
+   ],
+   "selectors": [
+    {
+     "binding": "versionList"
+    },
+    {
+     "binding": "monthList"
+    }
+   ],
+   "values": [
+    {
+     "binding": "mSaasPL"
+    }
+   ]
+  },
+  {
+   "name": "dsStream",
+   "labels": [
+    {
+     "binding": "streamList"
+    },
+    {
+     "binding": "versionList"
+    }
+   ],
+   "selectors": [
+    {
+     "binding": "versionList"
+    },
+    {
+     "binding": "monthList"
+    }
+   ],
+   "values": [
+    {
+     "binding": "mStream"
+    }
+   ]
+  },
+  {
+   "name": "dsLineType",
+   "labels": [
+    {
+     "binding": "saasLineList"
+    }
+   ],
+   "selectors": [],
+   "values": [
+    {
+     "binding": "pSubtotal"
+    }
+   ]
+  },
+  {
+   "name": "dsDeptCost",
+   "labels": [
+    {
+     "binding": "departmentList"
+    },
+    {
+     "binding": "monthList"
+    },
+    {
+     "binding": "versionList"
+    }
+   ],
+   "selectors": [
+    {
+     "binding": "versionList"
+    },
+    {
+     "binding": "monthList"
+    }
+   ],
+   "values": [
+    {
+     "binding": "mCost"
+    }
+   ]
+  },
+  {
+   "name": "dsDeptLine",
+   "labels": [
+    {
+     "binding": "departmentList"
+    },
+    {
+     "binding": "monthList"
+    }
+   ],
+   "selectors": [
+    {
+     "binding": "monthList"
+    }
+   ],
+   "values": [
+    {
+     "binding": "mDeptLine"
+    }
+   ]
+  }
+ ],
+ "dataSinks": []
+}

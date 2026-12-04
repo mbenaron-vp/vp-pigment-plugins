@@ -58,4 +58,7 @@ plugins/vp-pigment/
       serve.ps1                tiny local web server (no Node or Python needed)
       examples/frame-build-kit/             build, lint, design page, pull and deploy scripts for a frame
       examples/trust-payments-spm-cockpit/  a full house-standard frame
+      examples/signature-sketches/          four interactive sketches to offer signature-view options
+      examples/orgvue-renewal-clock/        signature view, 2D: renewals on a clock face
+      examples/orgvue-dollar-journey/       signature view, 2D: a revenue dollar as 100 cents
 ```

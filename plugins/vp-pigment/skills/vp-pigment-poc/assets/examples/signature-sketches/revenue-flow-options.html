@@ -1,0 +1,664 @@
+<title>Orgvue Revenue Flow Options</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&display=swap">
+<style>
+/* Layout: four stacked concept studies; each is a wide SVG stage with a drill panel beside it. Purple carries ARR, coral carries anything leaving it. */
+:root {
+  --bg: #f5f3f9;
+  --surface: #ffffff;
+  --ink: #1f1633;
+  --muted: #6b6280;
+  --line: #e3ddec;
+  --purple: #482a7d;
+  --purple-2: #7a5bb8;
+  --purple-3: #b9a6e0;
+  --purple-soft: #ece6f6;
+  --coral: #e2554f;
+  --coral-2: #f08c88;
+  --coral-soft: #fde8e7;
+  --amber: #d99227;
+  --green: #2f8f63;
+  --stage: #fcfbff;
+  --display: "Space Grotesk", "Segoe UI", system-ui, sans-serif;
+  --body: "Inter", "Segoe UI", system-ui, sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #130f1f; --surface: #1c162d; --ink: #f1edf9; --muted: #a79fbd; --line: #332a4a;
+    --purple: #b89cf2; --purple-2: #9478d6; --purple-3: #5f4a93; --purple-soft: #2a2244;
+    --coral: #f2726c; --coral-2: #b8524e; --coral-soft: #3b2230; --amber: #eab04f; --green: #5cc391; --stage: #181227; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #130f1f; --surface: #1c162d; --ink: #f1edf9; --muted: #a79fbd; --line: #332a4a;
+  --purple: #b89cf2; --purple-2: #9478d6; --purple-3: #5f4a93; --purple-soft: #2a2244;
+  --coral: #f2726c; --coral-2: #b8524e; --coral-soft: #3b2230; --amber: #eab04f; --green: #5cc391; --stage: #181227; color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body { background: var(--bg); color: var(--ink); font-family: var(--body); font-size: 15px; line-height: 1.5; }
+.wrap { max-width: 1260px; margin: 0 auto; padding-block: 28px 64px; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); display: grid; gap: 26px; }
+.brand { display: flex; align-items: center; gap: 12px; margin-bottom: 12px; color: var(--purple); font-family: var(--display); font-weight: 600; font-size: 13px; letter-spacing: 0.08em; text-transform: uppercase; }
+.brand svg { height: 22px; width: auto; }
+h1 { font-family: var(--display); font-weight: 700; font-size: clamp(26px, 4vw, 38px); margin: 0 0 6px; letter-spacing: -0.01em; text-wrap: balance; }
+header p { margin: 0; color: var(--muted); max-width: 70ch; }
+nav.pick { display: flex; flex-wrap: wrap; gap: 8px; }
+nav.pick a { text-decoration: none; color: var(--purple); background: var(--purple-soft); padding: 6px 12px; border-radius: 999px; font-weight: 600; font-size: 13px; }
+a:focus-visible, button:focus-visible, input:focus-visible, [tabindex]:focus-visible { outline: 2px solid var(--coral); outline-offset: 2px; }
+section.opt { background: var(--surface); border: 1px solid var(--line); border-radius: 18px; padding: 22px; display: grid; gap: 14px; }
+.opt-head { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 10px; align-items: baseline; }
+.opt-head h2 { font-family: var(--display); font-size: 24px; margin: 0; letter-spacing: -0.01em; }
+.tag { font-size: 12px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--coral); }
+p.lead { margin: 0; color: var(--muted); max-width: 84ch; }
+.toolbar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.seg { display: inline-flex; border: 1px solid var(--line); border-radius: 10px; overflow: hidden; }
+.seg button { font: inherit; font-size: 13px; font-weight: 600; padding: 7px 12px; border: 0; background: var(--surface); color: var(--muted); cursor: pointer; }
+.seg button[aria-pressed="true"] { background: var(--purple); color: var(--surface); }
+label.chk { display: inline-flex; gap: 6px; align-items: center; font-size: 13px; color: var(--muted); cursor: pointer; }
+.body { display: grid; grid-template-columns: minmax(0, 1fr) 310px; gap: 16px; }
+@media (max-width: 900px) { .body { grid-template-columns: minmax(0, 1fr); } }
+.stage { background: var(--stage); border: 1px solid var(--line); border-radius: 14px; padding: 8px; position: relative; min-width: 0; overflow-x: auto; }
+.stage svg { display: block; width: 100%; height: auto; min-width: 620px; }
+.tip { position: fixed; pointer-events: none; z-index: 20; background: var(--ink); color: var(--surface); font-size: 12px; line-height: 1.35; padding: 7px 10px; border-radius: 8px; max-width: 280px; }
+.tip b { display: block; }
+.panel { border: 1px solid var(--line); border-radius: 12px; padding: 16px; display: grid; gap: 8px; align-content: start; min-width: 0; }
+.panel h3 { margin: 0; font-family: var(--display); font-size: 17px; }
+.panel .k { font-size: 12px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.05em; font-weight: 600; }
+.panel .v { font-family: var(--display); font-weight: 600; font-size: 26px; font-variant-numeric: tabular-nums; line-height: 1.1; }
+.panel .row { display: flex; justify-content: space-between; gap: 10px; font-size: 13px; font-variant-numeric: tabular-nums; border-bottom: 1px dashed var(--line); padding-block: 3px; }
+.panel .row span:first-child { color: var(--muted); min-width: 0; }
+.panel .row span:last-child { text-align: right; white-space: nowrap; }
+.panel p { margin: 0; font-size: 13px; color: var(--muted); }
+.panel .where { font-size: 12px; color: var(--purple); font-weight: 600; }
+.up { color: var(--green); } .down { color: var(--coral); }
+.note { font-size: 12px; color: var(--muted); }
+.why { font-size: 13px; color: var(--muted); }
+.why b { color: var(--ink); }
+svg text { font-family: var(--body); }
+svg text.halo { paint-order: stroke; stroke: var(--stage); stroke-width: 4px; stroke-linejoin: round; }
+.lnk { cursor: pointer; transition: opacity .2s; }
+.lnk:hover { opacity: 1 !important; }
+.node { cursor: pointer; }
+.dim .lnk { opacity: .18 !important; }
+.dim .lnk.on { opacity: .95 !important; }
+.hot { filter: drop-shadow(0 0 3px var(--coral)); }
+input[type=range] { width: 100%; accent-color: var(--coral); }
+footer { color: var(--muted); font-size: 13px; }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+</style>
+
+<div class="wrap">
+  <header>
+    <div class="brand">
+      <svg viewBox="0 0 10792 2556" aria-label="Orgvue"><path fill="#EA5D5F" d="m9695 612-299 187c69 124 108 267 108 418 0 152-39 294-108 418l299 187 956-552c41-24 41-82 0-106l-956-552zm-159-92L8768 77c-31-18-70-6-85 26-41 82-78 167-110 253-99 268-153 558-153 861l1116-697z"/><path fill="#EA5D5F" d="M8420 1216c0 303 54 593 153 861 32 87 69 171 110 253 16 32 55 43 85 26l768-443-1116-697z"/><path fill="currentColor" d="M7299 832c173 0 294 102 324 269h-637c33-173 146-269 313-269zm19 755c-173 0-302-110-332-286h994l3-69c0-409-283-695-689-695-393 0-670 280-670 678 0 395 288 681 692 681 263 0 481-134 609-371l-312-104c-55 102-165 165-294 165zm-6503 0c-203 0-340-148-340-368 0-222 137-368 343-368 209 0 338 143 338 373 0 211-140 362-340 362zm3-1049c-412 0-695 277-695 681 0 395 288 678 689 678 390 0 695-294 695-667 0-401-288-692-689-692zm5326 849c0 135-77 217-206 217-126 0-211-96-211-239V582h-349v804c0 168 44 288 135 371 99 91 250 140 426 140 168 0 310-47 412-132 104-88 143-192 143-379V582h-349v804zm-1556-47-280-758h-362l458 1271h360l464-1271h-357zm-1186 129c-63 74-162 118-264 118-200 0-343-157-343-376 0-211 140-362 340-362 88 0 176 38 239 99 63 66 93 159 93 297 0 96-25 176-66 225zm71-730c-110-140-233-200-412-200-382 0-637 277-637 689 0 387 253 670 601 670 184 0 332-71 448-217v129c0 239-134 376-368 376-159 0-280-55-393-176l-217 220c173 170 376 253 623 253 217 0 404-69 527-192 121-118 170-269 170-530V583h-343v156zM2111 599c-52 38-77 77-113 170V582h-349v1271h349v-612c0-121 11-176 52-233 49-71 137-115 233-115 19 0 47 3 74 5V541c-19-3-33-3-41-3-77 0-151 22-206 60z"/></svg>
+      <span>Revenue view options</span>
+    </div>
+    <h1>Four ways to show where the revenue goes</h1>
+    <p>Sketches for the signature frame, each on the model's December forecast for FY27 (April 2026 to March 2027). Hover for figures, click anything to drill in. They are 2D, interactive and drillable; whichever you pick gets built as a Pigment frame on live data.</p>
+  </header>
+
+  <nav class="pick" aria-label="Options">
+    <a href="#arr-flow">1. ARR flow</a>
+    <a href="#bowtie">2. The SaaS bowtie</a>
+    <a href="#dollar">3. A dollar's journey</a>
+    <a href="#clock">4. Renewal clock</a>
+  </nav>
+
+  <section class="opt" id="arr-flow">
+    <div class="opt-head"><h2>1. ARR flow</h2><span class="tag">The ARR bridge as a living Sankey</span></div>
+    <p class="lead">Opening ARR and every movement flow through the regions into closing ARR, and churn drains out to the right. Switch to November and the bands move to where they were; the ones that changed stay lit. "Into the P&amp;L" follows FY27 revenue down to EBITDA.</p>
+    <div class="toolbar">
+      <div class="seg" role="group" aria-label="View"><button id="vArr" aria-pressed="true">ARR bridge</button><button id="vPl" aria-pressed="false">Into the P&amp;L</button></div>
+      <div class="seg" role="group" aria-label="Version"><button id="verA" aria-pressed="true">December</button><button id="verB" aria-pressed="false">November</button></div>
+      <label class="chk"><input type="checkbox" id="moved" checked> Light up what moved</label>
+      <label class="chk" id="scaleWrap"><input type="checkbox" id="trueScale"> Opening ARR to true scale</label>
+    </div>
+    <div class="body">
+      <div class="stage"><svg id="sk" viewBox="0 0 1000 560" role="img" aria-label="ARR flow Sankey"></svg></div>
+      <div class="panel" id="pSk" aria-live="polite"></div>
+    </div>
+    <p class="why"><b>Why it resonates:</b> every SaaS CFO reads an ARR bridge; this one shows where each movement lands by region, and keeps going into the P&amp;L so revenue planning and cost planning read as one flow.</p>
+  </section>
+
+  <section class="opt" id="bowtie">
+    <div class="opt-head"><h2>2. The SaaS bowtie</h2><span class="tag">Acquisition and retention as one shape</span></div>
+    <p class="lead">The left wing is the open Salesforce pipeline closing this year, by stage. The knot is new ARR, with the CRO's remaining call set against weighted pipeline. The right wing is the installed base: what is kept, what expands, and what drips away as churn.</p>
+    <div class="body">
+      <div class="stage"><svg id="bt" viewBox="0 0 1000 470" role="img" aria-label="SaaS bowtie"></svg></div>
+      <div class="panel" id="pBt" aria-live="polite"></div>
+    </div>
+    <p class="why"><b>Why it resonates:</b> the bowtie is how RevOps teams draw recurring revenue. It puts the CRO's call and the renewal list in one picture, which is exactly the planning conversation a SaaS CFO wants to have.</p>
+  </section>
+
+  <section class="opt" id="dollar">
+    <div class="opt-head"><h2>3. A dollar's journey</h2><span class="tag">Unit economics, cent by cent</span></div>
+    <p class="lead">One dollar of FY27 revenue as 100 cents: where it comes from at the top, where it goes in the grid, and what is left as EBITDA. Hover a line to light its cents; click it to see the departments behind it. Switch to budget to see which cents moved.</p>
+    <div class="toolbar"><div class="seg" role="group" aria-label="Version"><button id="dDec" aria-pressed="true">Forecast Dec 26</button><button id="dBud" aria-pressed="false">Budget FY27</button></div></div>
+    <div class="body">
+      <div class="stage"><svg id="dj" viewBox="0 0 1000 500" role="img" aria-label="A dollar of revenue split into cents"></svg></div>
+      <div class="panel" id="pDj" aria-live="polite"></div>
+    </div>
+    <p class="why"><b>Why it resonates:</b> a PE board thinks in cents on the dollar. Showing 25 cents of EBITDA against 27 in budget, and exactly which cents went where, is the simplest version of the margin story.</p>
+  </section>
+
+  <section class="opt" id="clock">
+    <div class="opt-head"><h2>4. Renewal clock</h2><span class="tag">The next 12 months of renewals</span></div>
+    <p class="lead">Twelve months as a clock face, starting with December at the top. Each contract sits on its renewal month, in its region's ring, sized by ARR and coloured by the renewal view. The coral arc outside shows the ARR expected to leave each month. Click a contract to try a different renewal view.</p>
+    <div class="body">
+      <div class="stage"><svg id="ck" viewBox="0 0 1000 620" role="img" aria-label="Renewal clock"></svg></div>
+      <div class="panel" id="pCk" aria-live="polite"></div>
+    </div>
+    <p class="why"><b>Why it resonates:</b> renewal timing is the heartbeat of a SaaS forecast. The clock shows the risky months at a glance, and the drill is the account manager's view that FP&amp;A manages on the renewal board.</p>
+  </section>
+
+  <footer>Figures from the Orgvue POC model, read 29-30 November 2026 (Forecast Dec 26 unless stated; illustrative data). Sketches only: nothing on this page writes to Pigment.</footer>
+</div>
+<div class="tip" id="tip" hidden></div>
+
+<script>
+(function () {
+  "use strict";
+  var reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var NS = "http://www.w3.org/2000/svg";
+  var tip = document.getElementById("tip");
+  function css(n) { return getComputedStyle(document.documentElement).getPropertyValue(n).trim(); }
+  function el(tag, attrs, parent) { var e = document.createElementNS(NS, tag); for (var k in attrs) e.setAttribute(k, attrs[k]); if (parent) parent.appendChild(e); return e; }
+  function txt(parent, x, y, s, o) { o = o || {}; var t = el("text", { x: x, y: y, "font-size": o.size || 12, "font-weight": o.weight || 500, "text-anchor": o.anchor || "start", fill: o.fill || css("--muted") }, parent); if (o.halo) t.setAttribute("class", "halo"); t.textContent = s; return t; }
+  function money(v) { var s = Math.round(Math.abs(v)).toLocaleString("en-US"); return (v < 0 ? "-$" : "$") + s; }
+  function mm(v) { var a = Math.abs(v); var s = a >= 1e6 ? "$" + (a / 1e6).toFixed(2) + "M" : "$" + Math.round(a / 1e3).toLocaleString("en-US") + "k"; return (v < 0 ? "-" : "") + s; }
+  function signed(v) { return (v > 0 ? "+" : "") + money(v); }
+  function showTip(e, title, line) { tip.hidden = false; tip.innerHTML = ""; var b = document.createElement("b"); b.textContent = title; tip.appendChild(b); if (line) tip.appendChild(document.createTextNode(line)); var x = Math.min(e.clientX + 14, window.innerWidth - 300); tip.style.left = x + "px"; tip.style.top = (e.clientY + 14) + "px"; }
+  function hideTip() { tip.hidden = true; }
+  function panel(id, title, big, rows, notes) {
+    var p = document.getElementById(id); p.innerHTML = "";
+    var k = document.createElement("div"); k.className = "k"; k.textContent = title.k || ""; if (title.k) p.appendChild(k);
+    var h = document.createElement("h3"); h.textContent = title.h; p.appendChild(h);
+    if (big !== null && big !== undefined) { var v = document.createElement("div"); v.className = "v"; v.textContent = big; p.appendChild(v); }
+    (rows || []).forEach(function (r) { var row = document.createElement("div"); row.className = "row"; var a = document.createElement("span"); a.textContent = r[0]; var b = document.createElement("span"); b.textContent = r[1]; if (r[2]) b.className = r[2]; row.appendChild(a); row.appendChild(b); p.appendChild(row); });
+    (notes || []).forEach(function (n) { var q = document.createElement("p"); if (n.where) { q.className = "where"; q.textContent = n.where; } else q.textContent = n; p.appendChild(q); });
+  }
+
+  // =================================================== DATA (read from the model)
+  var REG = ["UK and Ireland", "North America", "Europe", "APAC"];
+  var BR = {
+    dec: { "UK and Ireland": [12138000, 917000, 474000, 593417, 30280, 0, 270000, 234000, 63700, 13584997],
+           "North America": [11877000, 952000, 694000, 591331, 49750, 180000, 226000, 99000, 64159, 13954921],
+           "Europe": [6532000, 471000, 233333, 344117, 22000, 0, 136000, 0, 34588, 7431862],
+           "APAC": [2734000, 199000, 95333, 137114, 11250, 0, 62000, 0, 14427, 3100270], partner: [10042000, 10855000] },
+    nov: { "UK and Ireland": [12138000, 803000, 588000, 618862, 29560, 0, 213000, 48000, 80127, 13836295],
+           "North America": [11877000, 839000, 558000, 608136, 49750, 0, 194000, 99000, 78753, 13560133],
+           "Europe": [6532000, 425000, 296667, 358182, 22000, 0, 111000, 0, 43244, 7479605],
+           "APAC": [2734000, 177000, 120667, 145009, 11250, 0, 56000, 0, 18002, 3113924], partner: [10042000, 11080000] }
+  };
+  var F = { open: 0, won: 1, call: 2, upsell: 3, uplift: 4, adj: 5, cta: 6, ren: 7, base: 8, close: 9 };
+  var PL = {
+    dec: { streams: [["Direct SaaS", 35470677], ["Partner subscriptions", 10569000], ["Partner on-demand", 5273975], ["Professional services", 8280950]],
+           costs: [["Cost of subscription", 6609990], ["Cost of services", 4949580], ["Sales and marketing", 9540665], ["Customer success", 2898123], ["Research and development", 12258808], ["General and administrative", 8392701]], ebitda: 14944735 },
+    bud: { streams: [["Direct SaaS", 35907654], ["Partner subscriptions", 11233333], ["Partner on-demand", 4782254], ["Professional services", 8137617]],
+           costs: [["Cost of subscription", 6396684], ["Cost of services", 4834861], ["Sales and marketing", 9178052], ["Customer success", 2976847], ["Research and development", 12147603], ["General and administrative", 8223585]], ebitda: 16303226 }
+  };
+  var DEPTS = { "Cost of subscription": [["Cloud Operations", 5456702], ["Support", 1153288]], "Cost of services": [["Professional Services", 4949580]],
+    "Sales and marketing": [["Direct Sales", 3639133], ["Marketing", 3477595], ["Alliances", 919799], ["Solutions Consulting", 838375], ["Sales Development", 665763]],
+    "Customer success": [["Customer Success", 1627995], ["Account Management", 1270128]], "Research and development": [["Engineering", 9962513], ["Product", 2296296]],
+    "General and administrative": [["Executive and Facilities", 5271424], ["Finance", 1675096], ["People and Talent", 1446181]] };
+  var CONTRACTS = [
+    ["Harrowgate Bank", 0, 1, 420000, 0.5, null], ["Northline Energy", 0, 0, 310000, 1, null], ["Calder Insurance Group", 0, 2, 285000, 1, null], ["Pennant Retail", 0, 3, 240000, 0.8, 0.9],
+    ["Severn Water", 0, 4, 230000, 1, null], ["Ashby Health Trust", 0, 6, 205000, 1, null], ["Marlow Telecom", 0, 8, 190000, 1, null], ["Kingsway Logistics", 0, 10, 175000, 1, null], ["Thamesmead Council", 0, 11, 120000, 1, null],
+    ["Redwood Pharma", 1, 0, 395000, 1, null], ["Halcyon Health", 1, 1, 360000, 1, null], ["Bayfront Financial", 1, 2, 330000, 0.7, null], ["Summit Aerospace", 1, 3, 300000, 1, null], ["Delta Ridge Mining", 1, 4, 165000, 0, null],
+    ["Lakeshore Foods", 1, 5, 255000, 1, null], ["Cascade Software", 1, 6, 125000, 1, null], ["Prairie Mutual", 1, 7, 230000, 1, null], ["Granite Systems", 1, 9, 210000, 1, null], ["Maple Leaf Utilities", 1, 11, 185000, 1, null],
+    ["Brabant Logistics", 2, 0, 115000, 1, null], ["Rhinehaven Chemie", 2, 1, 280000, 1, null], ["Nordvik Shipping", 2, 3, 245000, 1, null], ["Lumen Telecom", 2, 5, 220000, 0.85, null], ["Alpenbank", 2, 7, 195000, 1, null],
+    ["Vireo Energia", 2, 9, 170000, 1, null], ["Hanseatic Insurance", 2, 11, 150000, 1, null], ["Kiwi Dairy Co-op", 3, 0, 95000, 1, null], ["Tasman Resources", 3, 2, 210000, 1, null], ["Coral Sea Health", 3, 6, 160000, 0.9, null], ["Southern Cross Telco", 3, 10, 140000, 1, null]
+  ].map(function (c) { return { name: c[0], region: c[1], m: c[2], arr: c[3], am: c[4], ovr: c[5] }; });
+  var MONTHS = ["Dec 26", "Jan 27", "Feb 27", "Mar 27", "Apr 27", "May 27", "Jun 27", "Jul 27", "Aug 27", "Sep 27", "Oct 27", "Nov 27"];
+  var OPPS = [
+    ["Redwood Logistics - enterprise", "North America", "Negotiation", "Feb 27", 320000], ["Pinecrest Bank - workforce design", "North America", "Proposal", "Jan 27", 210000],
+    ["Atlas Manufacturing - org design", "North America", "Solution", "Mar 27", 180000], ["Bluewater Health - transformation", "North America", "Verbal", "Dec 26", 140000],
+    ["Thames Valley Housing", "UK and Ireland", "Negotiation", "Dec 26", 150000], ["Albion Rail - org redesign", "UK and Ireland", "Proposal", "Jan 27", 230000],
+    ["Corvid Defence Systems", "UK and Ireland", "Solution", "Feb 27", 260000], ["Lochside Distillers", "UK and Ireland", "Verbal", "Dec 26", 90000],
+    ["Westmarch University", "UK and Ireland", "Proposal", "Mar 27", 120000], ["Rijnland Bank", "Europe", "Negotiation", "Jan 27", 170000],
+    ["Fjordline Energy", "Europe", "Solution", "Mar 27", 140000], ["Montclair Assurances", "Europe", "Proposal", "Feb 27", 110000],
+    ["Outback Resources", "APAC", "Proposal", "Feb 27", 85000], ["Aotearoa Health", "APAC", "Solution", "Mar 27", 70000]
+  ];
+  var STAGES = [["Solution", 0.25], ["Proposal", 0.5], ["Negotiation", 0.75], ["Verbal", 0.9]];
+  function pctOf(c) { return c.ovr === null ? c.am : c.ovr; }
+
+  // =================================================== 1. ARR FLOW (Sankey)
+  var sk = document.getElementById("sk");
+  var skState = { view: "arr", ver: "dec", moved: true, trueScale: false, sel: null };
+  var K = 0.12;
+  function arrGraph(ver, k) {
+    var d = BR[ver], nodes = [], links = [];
+    function N(id, label, col, kind, real) { nodes.push({ id: id, label: label, col: col, kind: kind, real: real }); }
+    var sum = function (f) { return REG.reduce(function (s, r) { return s + d[r][F[f]]; }, 0); };
+    N("open", "Opening ARR, Apr 26", 0, "base", sum("open")); N("popen", "Partner ARR, Apr 26", 0, "base", d.partner[0]);
+    N("won", "New ARR closed-won to date", 0, "new", sum("won")); N("call", "New ARR from the CRO call", 0, "new", sum("call"));
+    N("upsell", "Upsell", 0, "exp", sum("upsell")); N("uplift", "Renewal price uplift", 0, "exp", sum("uplift")); N("adj", "One-off adjustments", 0, "adj", sum("adj"));
+    N("pgrow", "Partner book growth", 0, "partner", d.partner[1] - d.partner[0]);
+    REG.forEach(function (r) { N(r, r, 1, "region", d[r][F.close]); }); N("Partner", "Partner books", 1, "region", d.partner[1]);
+    N("close", "Closing ARR, Mar 27", 2, "close", sum("close") + d.partner[1]); N("cta", "Churned to date", 2, "churn", sum("cta"));
+    N("ren", "Renewal-list churn", 2, "churn", sum("ren")); N("base", "Base churn", 2, "churn", sum("base"));
+    REG.forEach(function (r) {
+      var x = d[r], open = x[F.open] * k, net = x[F.won] + x[F.call] + x[F.upsell] + x[F.uplift] + x[F.adj] - x[F.cta] - x[F.ren] - x[F.base];
+      links.push({ s: "open", t: r, v: open, real: x[F.open], kind: "base", key: "open|" + r });
+      ["won", "call", "upsell", "uplift", "adj"].forEach(function (f) { if (x[F[f]] > 0 || BR[ver === "dec" ? "nov" : "dec"][r][F[f]] > 0) links.push({ s: f, t: r, v: x[F[f]], real: x[F[f]], kind: f, key: f + "|" + r }); });
+      links.push({ s: r, t: "close", v: open + net, real: x[F.close], kind: "keep", key: r + "|close" });
+      ["cta", "ren", "base"].forEach(function (f) { if (x[F[f]] > 0 || BR[ver === "dec" ? "nov" : "dec"][r][F[f]] > 0) links.push({ s: r, t: f, v: x[F[f]], real: x[F[f]], kind: "churn", key: r + "|" + f }); });
+    });
+    links.push({ s: "popen", t: "Partner", v: d.partner[0] * k, real: d.partner[0], kind: "base", key: "popen|Partner" });
+    links.push({ s: "pgrow", t: "Partner", v: d.partner[1] - d.partner[0], real: d.partner[1] - d.partner[0], kind: "partner", key: "pgrow|Partner" });
+    links.push({ s: "Partner", t: "close", v: d.partner[0] * k + d.partner[1] - d.partner[0], real: d.partner[1], kind: "keep", key: "Partner|close" });
+    return { nodes: nodes, links: links };
+  }
+  function plGraph(ver) {
+    var d = PL[ver], nodes = [], links = [], rev = d.streams.reduce(function (s, x) { return s + x[1]; }, 0);
+    d.streams.forEach(function (s) { nodes.push({ id: s[0], label: s[0], col: 0, kind: "new", real: s[1] }); links.push({ s: s[0], t: "rev", v: s[1], real: s[1], kind: "new", key: s[0] + "|rev" }); });
+    nodes.push({ id: "rev", label: "Revenue, FY27", col: 1, kind: "region", real: rev });
+    d.costs.forEach(function (c) { nodes.push({ id: c[0], label: c[0], col: 2, kind: "churn", real: c[1] }); links.push({ s: "rev", t: c[0], v: c[1], real: c[1], kind: "churn", key: "rev|" + c[0] }); });
+    nodes.push({ id: "ebitda", label: "EBITDA", col: 2, kind: "ebitda", real: d.ebitda }); links.push({ s: "rev", t: "ebitda", v: d.ebitda, real: d.ebitda, kind: "keep", key: "rev|ebitda" });
+    return { nodes: nodes, links: links };
+  }
+  var COLX = [210, 470, 740], NW = 16, TOP = 24, H = 520;
+  function layout(g, ky) {
+    var byId = {}; g.nodes.forEach(function (n) { byId[n.id] = n; n.in = 0; n.out = 0; n.sl = []; n.tl = []; });
+    g.links.forEach(function (l) { l.src = byId[l.s]; l.tgt = byId[l.t]; l.src.out += l.v; l.tgt.in += l.v; l.src.sl.push(l); l.tgt.tl.push(l); });
+    [0, 1, 2].forEach(function (c) {
+      var col = g.nodes.filter(function (n) { return n.col === c; }), gap = c === 1 ? 26 : 14, y = TOP;
+      col.forEach(function (n) { n.v = Math.max(n.in, n.out); n.h = Math.max(1.5, n.v * ky); n.x = COLX[c]; n.y = y; y += n.h + gap; });
+    });
+    g.nodes.forEach(function (n) {
+      var y0 = n.y; n.sl.sort(function (a, b) { return a.tgt.y - b.tgt.y; }).forEach(function (l) { l.sy = y0; l.w = Math.max(0.8, l.v * ky); y0 += l.v * ky; });
+      var y1 = n.y; n.tl.sort(function (a, b) { return a.src.y - b.src.y; }).forEach(function (l) { l.ty = y1; y1 += l.v * ky; });
+    });
+    return g;
+  }
+  function kyFor(view, k) {
+    var maxCol = 0;
+    ["dec", view === "arr" ? "nov" : "bud"].forEach(function (v) {
+      var g = view === "arr" ? arrGraph(v, k) : plGraph(v), tot = [0, 0, 0], byId = {};
+      g.nodes.forEach(function (n) { byId[n.id] = n; n.in = 0; n.out = 0; });
+      g.links.forEach(function (l) { byId[l.s].out += l.v; byId[l.t].in += l.v; });
+      g.nodes.forEach(function (n) { tot[n.col] += Math.max(n.in, n.out); });
+      var cnt = [0, 0, 0]; g.nodes.forEach(function (n) { cnt[n.col]++; });
+      [0, 1, 2].forEach(function (c) { maxCol = Math.max(maxCol, tot[c] / (H - TOP - (cnt[c] - 1) * (c === 1 ? 26 : 14))); });
+    });
+    return 1 / maxCol;
+  }
+  function bandPath(l) {
+    var x0 = l.src.x + NW, x1 = l.tgt.x, xm = (x0 + x1) / 2, w = l.w;
+    return "M" + x0 + "," + l.sy + "C" + xm + "," + l.sy + " " + xm + "," + l.ty + " " + x1 + "," + l.ty + "L" + x1 + "," + (l.ty + w) + "C" + xm + "," + (l.ty + w) + " " + xm + "," + (l.sy + w) + " " + x0 + "," + (l.sy + w) + "Z";
+  }
+  function linkColor(kind) {
+    return { base: css("--purple-3"), keep: css("--purple-3"), won: css("--purple"), call: css("--purple-2"), "new": css("--purple-2"), upsell: css("--purple-2"), uplift: css("--purple-2"), adj: css("--amber"), partner: css("--purple-2"), churn: css("--coral-2") }[kind] || css("--purple-3");
+  }
+  var skCur = null, skAnim = 0;
+  function drawSankey(animate) {
+    var view = skState.view, ver = skState.ver, k = skState.trueScale ? 1 : K;
+    var ky = kyFor(view, k);
+    var g = layout(view === "arr" ? arrGraph(ver, k) : plGraph(ver), ky);
+    var other = view === "arr" ? (ver === "dec" ? "nov" : "dec") : (ver === "dec" ? "bud" : "dec");
+    var go = view === "arr" ? arrGraph(other, k) : plGraph(other), om = {}; go.links.forEach(function (l) { om[l.key] = l.real; });
+    var gn = {}; go.nodes.forEach(function (n) { gn[n.id] = n.real; });
+    var prev = skCur && skCur.view === view ? skCur : null;
+    skCur = { view: view, g: g };
+    sk.innerHTML = "";
+    var gl = el("g", {}, sk), gnod = el("g", {}, sk), glab = el("g", {}, sk);
+    var paths = [];
+    g.links.forEach(function (l) { l.delta = om[l.key] === undefined ? l.real : l.real - om[l.key]; });
+    var top = g.links.filter(function (l) { return l.kind !== "keep" && l.kind !== "base" && Math.abs(l.delta) >= 20000; })
+      .sort(function (a, b) { return Math.abs(b.delta) - Math.abs(a.delta); }).slice(0, 6).map(function (l) { return l.key; });
+    g.links.forEach(function (l) {
+      var p = el("path", { d: bandPath(l), fill: linkColor(l.kind), opacity: l.kind === "base" || l.kind === "keep" ? 0.55 : 0.8, class: "lnk", tabindex: "0" }, gl);
+      var delta = l.delta;
+      if (skState.moved && top.indexOf(l.key) >= 0) { p.setAttribute("stroke", css("--coral")); p.setAttribute("stroke-width", "1.6"); p.classList.add("hot"); }
+      l.el = p; paths.push(l);
+      p.addEventListener("mousemove", function (e) { showTip(e, l.src.label + " → " + l.tgt.label, money(l.real) + (Math.abs(delta) >= 1 ? "  (" + signed(delta) + " vs " + (view === "arr" ? (ver === "dec" ? "Nov" : "Dec") : (ver === "dec" ? "budget" : "Dec")) + ")" : "")); });
+      p.addEventListener("mouseleave", hideTip);
+      p.addEventListener("click", function () { selectLink(l); });
+      p.addEventListener("keydown", function (e) { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); selectLink(l); } });
+    });
+    // labels sit at the node's centre, then get pushed apart so small neighbours never overlap
+    [0, 1, 2].forEach(function (c) {
+      var col = g.nodes.filter(function (n) { return n.col === c; }).sort(function (a, b) { return a.y - b.y; }), minGap = 28, maxY = H + 22;
+      col.forEach(function (n, i) { n.ly = n.y + n.h / 2; if (i && n.ly < col[i - 1].ly + minGap) n.ly = col[i - 1].ly + minGap; });
+      for (var i = col.length - 1; i >= 0; i--) { var lim = i === col.length - 1 ? maxY : col[i + 1].ly - minGap; if (col[i].ly > lim) col[i].ly = lim; }
+    });
+    g.nodes.forEach(function (n) {
+      var col = n.kind === "churn" ? css("--coral") : (n.kind === "adj" ? css("--amber") : (n.kind === "ebitda" ? css("--purple") : css("--purple")));
+      var r = el("rect", { x: n.x, y: n.y, width: NW, height: n.h, rx: 3, fill: col, class: "node", tabindex: "0" }, gnod);
+      r.addEventListener("mousemove", function (e) { showTip(e, n.label, money(n.real)); });
+      r.addEventListener("mouseleave", hideTip);
+      r.addEventListener("click", function () { selectNode(n, gn[n.id]); });
+      var left = n.col === 0, tx = left ? n.x - 8 : n.x + NW + 8, ty = n.ly;
+      if (Math.abs(ty - (n.y + n.h / 2)) > 6) el("line", { x1: left ? n.x - 2 : n.x + NW + 2, x2: left ? n.x - 6 : n.x + NW + 6, y1: n.y + n.h / 2, y2: ty - 4, stroke: css("--muted"), "stroke-width": 1 }, glab);
+      var showVal = n.real !== undefined;
+      var t1 = txt(glab, tx, ty - (showVal ? 2 : -4), n.label, { anchor: left ? "end" : "start", size: 12, weight: 600, fill: css("--ink"), halo: true });
+      if (showVal) {
+        var vtxt = money(n.real); if (n.kind === "base" && !skState.trueScale && view === "arr") vtxt += "  (drawn at 12%)";
+        var dv = gn[n.id] === undefined ? 0 : n.real - gn[n.id];
+        txt(glab, tx, ty + 12, vtxt + (Math.abs(dv) >= 1000 && n.kind !== "base" ? "   " + signed(dv) : ""), { anchor: left ? "end" : "start", size: 11, halo: true, fill: Math.abs(dv) >= 20000 && skState.moved ? (dv > 0 === (n.kind !== "churn") ? css("--green") : css("--coral")) : css("--muted") });
+      }
+      if (n.col === 1 && view === "arr") { t1.setAttribute("x", n.x + NW + 8); t1.setAttribute("text-anchor", "start"); }
+    });
+    if (animate && prev && !reduce) {
+      var pm = {}; prev.g.links.forEach(function (l) { pm[l.key] = l; });
+      var t0 = performance.now(), dur = 650;
+      var tgt = paths.map(function (l) { return { l: l, sy: l.sy, ty: l.ty, w: l.w, p: pm[l.key] }; });
+      cancelAnimationFrame(skAnim);
+      (function step(now) {
+        var t = Math.min(1, (now - t0) / dur), e = t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
+        tgt.forEach(function (o) { if (!o.p) return; var l = o.l; var sy = l.sy, ty = l.ty, w = l.w; l.sy = o.p.sy + (o.sy - o.p.sy) * e; l.ty = o.p.ty + (o.ty - o.p.ty) * e; l.w = o.p.w + (o.w - o.p.w) * e; l.el.setAttribute("d", bandPath(l)); l.sy = sy; l.ty = ty; l.w = w; });
+        if (t < 1) skAnim = requestAnimationFrame(step); else tgt.forEach(function (o) { o.l.el.setAttribute("d", bandPath(o.l)); });
+      })(t0);
+    }
+    if (!skState.sel) defaultSkPanel();
+  }
+  function defaultSkPanel() {
+    if (skState.view === "arr") {
+      var d = BR[skState.ver], o = BR[skState.ver === "dec" ? "nov" : "dec"];
+      var tot = function (b) { return REG.reduce(function (s, r) { return s + b[r][F.close]; }, 0) + b.partner[1]; };
+      panel("pSk", { k: skState.ver === "dec" ? "Forecast Dec 26" : "Forecast Nov 26", h: "Closing ARR, March 2027" }, money(tot(d)),
+        [["Against " + (skState.ver === "dec" ? "November" : "December"), signed(tot(d) - tot(o)), tot(d) - tot(o) >= 0 ? "up" : "down"],
+         ["Direct", money(tot(d) - d.partner[1])], ["Partner", money(d.partner[1])]],
+        ["Click any band or bar to see what is behind it. Coral outlines mark the six bands that moved most since " + (skState.ver === "dec" ? "November" : "December") + "."]);
+    } else {
+      var p = PL[skState.ver];
+      panel("pSk", { k: skState.ver === "dec" ? "Forecast Dec 26" : "Budget FY27", h: "EBITDA, FY27" }, money(p.ebitda),
+        [["Revenue", money(p.streams.reduce(function (s, x) { return s + x[1]; }, 0))], ["Margin", (p.ebitda / p.streams.reduce(function (s, x) { return s + x[1]; }, 0) * 100).toFixed(1) + "%"]],
+        ["Revenue streams flow into revenue, then out to the SaaS P&L cost lines; what is left is EBITDA. Click a cost line to see its departments."]);
+    }
+  }
+  function selectNode(n, otherReal) {
+    skState.sel = n;
+    if (skCur.view === "pl" && DEPTS[n.label]) {
+      panel("pSk", { k: "SaaS P&L line", h: n.label }, money(n.real), DEPTS[n.label].map(function (d) { return [d[0], money(d[1])]; }).concat([["Against " + (skState.ver === "dec" ? "budget" : "December"), signed(n.real - (otherReal || 0)), n.real - otherReal > 0 ? "down" : "up"]]),
+        ["Department costs are December's forecast.", { where: "Change it on Board 3 (cost lines) and Board 2 (positions)" }]); return;
+    }
+    var rows = [["Against " + (skState.ver === "dec" ? "November" : "December"), otherReal === undefined ? "n/a" : signed(n.real - otherReal), n.real - otherReal >= 0 ? (n.kind === "churn" ? "down" : "up") : (n.kind === "churn" ? "up" : "down")]];
+    if (n.col === 1 && skCur.view === "arr" && BR[skState.ver][n.id]) {
+      var x = BR[skState.ver][n.id];
+      rows = [["Opening, Apr 26", money(x[F.open])], ["New closed-won to date", money(x[F.won])], ["New from the CRO call", money(x[F.call])], ["Upsell", money(x[F.upsell])], ["Price uplift", money(x[F.uplift])], ["Adjustments", money(x[F.adj])], ["Churned to date", money(-x[F.cta])], ["Renewal-list churn", money(-x[F.ren])], ["Base churn", money(-x[F.base])], ["Closing, Mar 27", money(x[F.close])]];
+    }
+    panel("pSk", { k: skCur.view === "arr" ? "ARR, FY27" : "FY27", h: n.label }, money(n.real), rows, [{ where: skCur.view === "arr" ? "Change it on Board 1 (Revenue and ARR)" : "Change it on Board 1 (revenue streams)" }]);
+  }
+  function selectLink(l) {
+    skState.sel = l; var notes = [], rows = [];
+    rows.push(["Against " + (skCur.view === "arr" ? (skState.ver === "dec" ? "November" : "December") : (skState.ver === "dec" ? "budget" : "December")), signed(l.delta), (l.kind === "churn" ? -l.delta : l.delta) >= 0 ? "up" : "down"]);
+    var r = l.tgt.id, s = l.src.id;
+    if (l.key === "call|North America") notes.push("Dec 26 is a third of the Q3 27 call ($114,000). January to March is the Q4 27 call: $580,000 in December's forecast against $330,000 in November's, raised for the Redwood Logistics deal.");
+    if (l.key === "adj|North America") notes.push("Cedar Point Logistics: contract started 1 December and is in the ARR ahead of the PO. Entered with its reason on Board 1.");
+    if (l.key === "UK and Ireland|ren") { rows.push(["Harrowgate Bank, Jan 27", "$210,000"]); rows.push(["Pennant Retail, Mar 27", "$24,000"]); notes.push("Harrowgate's account manager cut the renewal view from 100% to 50% in December. Pennant is held at 90% by leadership against an AM view of 80%."); }
+    if (l.key === "North America|ren") { rows.push(["Bayfront Financial, Feb 27", "$99,000"]); notes.push("AM view 70% on $330,000 of ARR."); }
+    if (s === "won") notes.push("Salesforce closed-won for the actual months: April to " + (skState.ver === "dec" ? "November" : "October") + ". December's forecast has one more month of actuals than November's.");
+    if (r === "cta") notes.push("Churn already booked in the actual months.");
+    if (r === "base") notes.push("A small monthly churn rate on the rest of the book, for contracts not on the renewal list.");
+    if (s === "pgrow") notes.push("Partner closing ARR less opening: partner books at their renewal levels plus new partner ARR from the Head of Alliances.");
+    if (l.kind === "base") notes.push("Drawn at 12% of its true width so the movements are readable. Tick 'true scale' to see it full size.");
+    panel("pSk", { k: l.src.label + " → " + l.tgt.label, h: skCur.view === "arr" ? (l.kind === "churn" ? "ARR leaving " + (l.src.id) : l.src.label + (REG.indexOf(r) >= 0 ? ", " + r : "")) : l.tgt.label }, money(l.real), rows, notes.concat([{ where: skCur.view === "arr" ? "Change it on Board 1 (Revenue and ARR) or Board 2 (CRO call)" : "Change it on Boards 1-3" }]));
+  }
+  function setSk(part, val) {
+    skState[part] = val; skState.sel = null;
+    document.getElementById("vArr").setAttribute("aria-pressed", String(skState.view === "arr"));
+    document.getElementById("vPl").setAttribute("aria-pressed", String(skState.view === "pl"));
+    var a = document.getElementById("verA"), b = document.getElementById("verB");
+    a.textContent = "December"; b.textContent = skState.view === "arr" ? "November" : "Budget";
+    if (part === "view") skState.ver = "dec";
+    a.setAttribute("aria-pressed", String(skState.ver === "dec")); b.setAttribute("aria-pressed", String(skState.ver !== "dec"));
+    document.getElementById("scaleWrap").hidden = skState.view !== "arr";
+    drawSankey(part === "ver");
+  }
+  document.getElementById("vArr").addEventListener("click", function () { setSk("view", "arr"); });
+  document.getElementById("vPl").addEventListener("click", function () { setSk("view", "pl"); });
+  document.getElementById("verA").addEventListener("click", function () { setSk("ver", "dec"); });
+  document.getElementById("verB").addEventListener("click", function () { setSk("ver", skState.view === "arr" ? "nov" : "bud"); });
+  document.getElementById("moved").addEventListener("change", function () { skState.moved = this.checked; drawSankey(false); });
+  document.getElementById("trueScale").addEventListener("change", function () { skState.trueScale = this.checked; skState.sel = null; skCur = null; drawSankey(false); });
+
+  // =================================================== 2. BOWTIE
+  var bt = document.getElementById("bt");
+  function drawBowtie() {
+    bt.innerHTML = "";
+    var d = BR.dec, cx = 500, cy = 218, kw = 38, kh = 50, Hh = 178;
+    var sum = function (f) { return REG.reduce(function (s, r) { return s + d[r][F[f]]; }, 0); };
+    var open = sum("open"), cta = sum("cta"), ren = sum("ren"), bse = sum("base"), churn = cta + ren + bse;
+    var upsell = sum("upsell"), uplift = sum("uplift"), won = sum("won"), call = sum("call"), adj = sum("adj");
+    var kept = open - churn, closeDirect = sum("close");
+    var st = STAGES.map(function (s) { var list = OPPS.filter(function (o) { return o[2] === s[0]; }); var amt = list.reduce(function (a, o) { return a + o[4]; }, 0); return { name: s[0], p: s[1], list: list, amt: amt, wtd: amt * s[1] }; });
+    var wtd = st.reduce(function (a, s) { return a + s.wtd; }, 0);
+    var L0 = 50, L1 = cx - kw, R0 = cx + kw, R1 = 950;
+    // concave wings: wide at the outer edge, pinched into the knot
+    function half(x) { var s = x < cx ? (x - L0) / (L1 - L0) : (R1 - x) / (R1 - R0); s = Math.max(0, Math.min(1, s)); return kh + (Hh - kh) * Math.pow(1 - s, 1.6); }
+    function seg(xa, xb) { var pts = [], k, n = 14, x; for (k = 0; k <= n; k++) { x = xa + (xb - xa) * k / n; pts.push(x.toFixed(1) + "," + (cy - half(x)).toFixed(1)); } for (k = n; k >= 0; k--) { x = xa + (xb - xa) * k / n; pts.push(x.toFixed(1) + "," + (cy + half(x)).toFixed(1)); } return "M" + pts.join("L") + "Z"; }
+    function lines(x, arr, col) { var y0 = cy - (arr.length - 1) * 8 + 4; arr.forEach(function (a, i) { txt(bt, x, y0 + i * 16, a[0], { anchor: "middle", size: a[1] || 11, weight: a[2] || 500, fill: col }); }); }
+    function hook(node, tipT, tipL, onClick) {
+      node.addEventListener("mousemove", function (e) { showTip(e, tipT, tipL); });
+      node.addEventListener("mouseleave", hideTip);
+      node.addEventListener("click", onClick);
+      node.addEventListener("keydown", function (e) { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); onClick(); } });
+    }
+    txt(bt, (L0 + L1) / 2, 22, "ACQUISITION · open pipeline closing by March 2027", { anchor: "middle", weight: 700, size: 11, fill: css("--purple") });
+    txt(bt, (R0 + R1) / 2, 22, "RETENTION AND EXPANSION · the installed base", { anchor: "middle", weight: 700, size: 11, fill: css("--purple") });
+
+    // left wing: pipeline stages, lighter at the mouth, darker into the knot
+    var lw = (L1 - L0) / 4, lFill = [css("--purple-3"), css("--purple-3"), css("--purple-2"), css("--purple-2")], lInk = [css("--ink"), css("--ink"), css("--surface"), css("--surface")];
+    st.forEach(function (s, i) {
+      var xa = L0 + lw * i, xb = xa + lw - 3;
+      var pth = el("path", { d: seg(xa, xb), fill: lFill[i], opacity: i === 1 ? 0.8 : 1, class: "lnk", tabindex: "0" }, bt);
+      lines((xa + xb) / 2, [[s.name, 13, 700], [s.list.length + " deals · " + mm(s.amt)], [Math.round(s.p * 100) + "% weighted"], [mm(s.wtd), 15, 700]], lInk[i]);
+      hook(pth, s.name + ": " + s.list.length + " opportunities", money(s.amt) + " open, " + money(s.wtd) + " weighted", function () {
+        panel("pBt", { k: "Open pipeline closing in FY27", h: s.name + " (" + Math.round(s.p * 100) + "%)" }, money(s.wtd), s.list.map(function (o) { return [o[0] + " · " + o[3], money(o[4])]; }), ["Weighted at the stage probability from Salesforce.", { where: "Pipeline loads from Salesforce; the call is set on Board 2" }]);
+      });
+    });
+
+    // the knot: new ARR
+    var knot = el("rect", { x: cx - kw, y: cy - kh, width: kw * 2, height: kh * 2, rx: 12, fill: css("--purple"), class: "node", tabindex: "0" }, bt);
+    lines(cx, [["New ARR", 11, 700], [mm(won + call), 14, 700]], css("--surface"));
+    var knotClick = function () { panel("pBt", { k: "The knot", h: "New direct ARR, FY27" }, money(won + call), [["Closed-won, Apr to Nov", money(won)], ["CRO call, Dec to Mar", money(call)], ["Weighted pipeline, Dec to Mar", money(wtd)], ["Call covered by pipeline", Math.round(wtd / call * 100) + "%", wtd < call ? "down" : "up"], ["Still to find", money(call - wtd), "down"]], ["The CRO's call for the rest of the year is " + mm(call - wtd) + " more than the weighted pipeline. North America's Q4 call is $580k, raised from $330k for Redwood Logistics."], { where: "Board 2: CRO call against pipeline" }); };
+    hook(knot, "New ARR, FY27", money(won + call) + ": " + money(won) + " won, " + money(call) + " called", knotClick);
+    txt(bt, cx, cy + kh + 30, "Call " + mm(call) + " vs weighted " + mm(wtd), { anchor: "middle", size: 11, weight: 600, fill: css("--coral") });
+    txt(bt, cx, cy + kh + 46, mm(call - wtd) + " still to find", { anchor: "middle", size: 12, weight: 700, fill: css("--coral") });
+
+    // right wing: the installed base growing outward to closing ARR
+    var rw = (R1 - R0) / 4;
+    var parts = [
+      { lab: [["Kept", 13, 700], ["after churn"], [mm(kept), 15, 700]], v: kept, h: "Kept from the opening book", f: function (x) { return x[F.open] - x[F.cta] - x[F.ren] - x[F.base]; }, fill: css("--purple-2"), ink: css("--surface"), note: "Opening ARR less every kind of churn." },
+      { lab: [["Renewal", 13, 700], ["price uplift"], ["+" + mm(uplift), 15, 700]], v: uplift, h: "Renewal price uplift", f: function (x) { return x[F.uplift]; }, fill: css("--purple-3"), ink: css("--ink"), note: "Price uplift on contracts renewing in the plan months." },
+      { lab: [["Upsell", 13, 700], ["+" + mm(upsell), 15, 700]], v: upsell, h: "Upsell", f: function (x) { return x[F.upsell]; }, fill: css("--purple-3"), ink: css("--ink"), note: "Expansion on the installed base." },
+      { lab: [["Closing", 13, 700], ["direct ARR"], [mm(closeDirect), 15, 700], ["incl. " + mm(won + call) + " new"]], v: closeDirect, h: "Closing direct ARR, March 2027", f: function (x) { return x[F.close]; }, fill: css("--purple"), ink: css("--surface"), note: "Kept, plus uplift, upsell, new ARR from the knot and $180k of adjustments." }
+    ];
+    parts.forEach(function (p, i) {
+      var xa = R0 + 3 + rw * i, xb = xa + rw - 3;
+      var pth = el("path", { d: seg(xa, xb), fill: p.fill, class: "lnk", tabindex: "0" }, bt);
+      lines((xa + xb) / 2, p.lab, p.ink);
+      hook(pth, p.h, money(p.v), function () { panel("pBt", { k: "Installed base, FY27", h: p.h }, money(p.v), REG.map(function (r) { return [r, money(p.f(d[r]))]; }), [p.note, { where: "Board 1: renewal list and ARR bridge" }]); });
+    });
+
+    // churn leaks out of the bottom of the kept segment into a pool
+    var xa = R0 + 62, xb = R0 + 96, ya = cy + half(xa) - 2, yb = cy + half(xb) - 2, px = R0 + 72, py = 408;
+    el("path", { d: "M" + xa + "," + ya + "C" + xa + "," + (ya + 50) + " " + (px - 7) + "," + (py - 60) + " " + (px - 7) + "," + py + "L" + (px + 7) + "," + py + "C" + (px + 7) + "," + (py - 60) + " " + xb + "," + (yb + 50) + " " + xb + "," + yb + "Z", fill: css("--coral"), opacity: 0.85 }, bt);
+    var pool = el("rect", { x: R0 + 8, y: py, width: 128, height: 50, rx: 10, fill: css("--coral"), class: "node", tabindex: "0" }, bt);
+    txt(bt, R0 + 72, py + 20, "Churn", { anchor: "middle", size: 12, weight: 700, fill: css("--surface") });
+    txt(bt, R0 + 72, py + 38, "-" + mm(churn), { anchor: "middle", size: 15, weight: 700, fill: css("--surface") });
+    var churnRows = function (k) { return REG.map(function (r) { return [r, money(-d[r][F[k]])]; }); };
+    hook(pool, "Churn, FY27", money(-churn), function () { panel("pBt", { k: "Churn, FY27", h: "All churn" }, money(-churn), [["Churned to date", money(-cta)], ["Renewal-list churn", money(-ren)], ["Base churn", money(-bse)], ["Gross retention", ((1 - churn / open) * 100).toFixed(1) + "%"]], [{ where: "Board 1: renewal list" }]); });
+    [["To date", cta, "cta", "Churned to date", "Churn already booked in the actual months."], ["Renewal list", ren, "ren", "Renewal-list churn", "Harrowgate Bank $210,000 (Jan 27, AM view 50%), Bayfront Financial $99,000 (Feb 27, 70%), Pennant Retail $24,000 (Mar 27, override 90%)."], ["Base", bse, "base", "Base churn", "A small monthly rate on contracts not on the renewal list."]].forEach(function (c, i) {
+      var x = R0 + 170 + i * 92, r = 6 + Math.sqrt(c[1] / 1e5) * 2.4;
+      var dot = el("circle", { cx: x, cy: py + 25, r: r, fill: css("--coral"), opacity: 0.8, class: "node", tabindex: "0" }, bt);
+      txt(bt, x + r + 6, py + 22, c[0], { size: 11, weight: 600, fill: css("--coral") });
+      txt(bt, x + r + 6, py + 36, "-" + mm(c[1]), { size: 11, fill: css("--coral") });
+      hook(dot, c[3], money(-c[1]), function () { panel("pBt", { k: "Churn, FY27", h: c[3] }, money(-c[1]), churnRows(c[2]), [c[4], { where: "Board 1: renewal list" }]); });
+    });
+
+    // headline chips under the left wing
+    var nrr = 1 + (upsell + uplift - churn) / open, grr = 1 - churn / open;
+    [["Net revenue retention", (nrr * 100).toFixed(1) + "%"], ["Gross retention", (grr * 100).toFixed(1) + "%"], ["Weighted pipeline", mm(wtd)]].forEach(function (c, i) {
+      var x = L0 + 10 + i * 150; txt(bt, x, 440, c[1], { size: 20, weight: 700, fill: css("--ink") }); txt(bt, x, 458, c[0], { size: 11, fill: css("--muted") });
+    });
+    panel("pBt", { k: "Forecast Dec 26, FY27", h: "Net revenue retention" }, (nrr * 100).toFixed(1) + "%",
+      [["Opening direct ARR", money(open)], ["Upsell", signed(upsell)], ["Renewal uplift", signed(uplift)], ["Churn", money(-churn)], ["New ARR", signed(won + call)], ["Adjustments", signed(adj)], ["Closing direct ARR", money(closeDirect)]],
+      ["Click a pipeline stage, the knot, a segment or the churn pool to drill in."]);
+  }
+
+  // =================================================== 3. A DOLLAR'S JOURNEY
+  var dj = document.getElementById("dj"), djVer = "dec", djSel = null, djPrev = null;
+  function cents(list, total) {
+    var raw = list.map(function (x) { return x[1] / total * 100; }), fl = raw.map(Math.floor), left = 100 - fl.reduce(function (a, b) { return a + b; }, 0);
+    raw.map(function (r, i) { return [r - fl[i], i]; }).sort(function (a, b) { return b[0] - a[0]; }).slice(0, left).forEach(function (p) { fl[p[1]]++; });
+    return fl;
+  }
+  function djData(ver) {
+    var p = PL[ver], rev = p.streams.reduce(function (s, x) { return s + x[1]; }, 0);
+    var lines = p.costs.concat([["EBITDA", p.ebitda]]);
+    return { rev: rev, streams: p.streams, lines: lines, c: cents(lines, rev), exact: lines.map(function (l) { return l[1] / rev * 100; }) };
+  }
+  function lineColor(i, n) { if (i === n - 1) return css("--purple"); var cs = [css("--coral"), css("--coral-2"), "#d9773b", css("--amber"), "#c25a8a", "#9a5bb8"]; return cs[i % cs.length]; }
+  function drawDollar() {
+    dj.innerHTML = "";
+    var D = djData(djVer), B = djData(djVer === "dec" ? "bud" : "dec"), n = D.lines.length;
+    // top strip: where the dollar comes from
+    txt(dj, 40, 26, "WHERE THE DOLLAR COMES FROM", { weight: 700, size: 11, fill: css("--purple") });
+    var x = 40, W = 920, sc = cents(D.streams, D.rev);
+    D.streams.forEach(function (s, i) {
+      var w = W * s[1] / D.rev, r = el("rect", { x: x, y: 34, width: Math.max(1, w - 3), height: 42, rx: 6, fill: css("--purple-2"), opacity: 0.35 + 0.18 * i, class: "node" }, dj);
+      var short = { "Partner subscriptions": "Partner subs", "Partner on-demand": "On-demand", "Professional services": "Services" }[s[0]] || s[0];
+      txt(dj, x + 8, 51, short, { size: 11, weight: 700, fill: css("--ink") });
+      txt(dj, x + 8, 68, sc[i] + " cents", { size: 11, fill: css("--ink") });
+      r.addEventListener("mousemove", function (e) { showTip(e, s[0], money(s[1]) + " · " + (s[1] / D.rev * 100).toFixed(1) + " cents of every dollar"); });
+      r.addEventListener("mouseleave", hideTip);
+      x += w;
+    });
+    // the grid of 100 cents
+    txt(dj, 40, 100, "WHERE IT GOES · each coin is one cent", { weight: 700, size: 11, fill: css("--purple") });
+    var gx = 40, gy = 110, sz = 34, gap = 4, idx = 0, owner = [];
+    D.c.forEach(function (c, i) { for (var j = 0; j < c; j++) owner.push(i); });
+    var prevOwner = djPrev;
+    var coins = [];
+    for (var k = 0; k < 100; k++) {
+      var col = k % 10, row = Math.floor(k / 10), o = owner[k];
+      var cxp = gx + col * (sz + gap) + sz / 2, cyp = gy + row * (sz + gap) + sz / 2;
+      var changed = prevOwner && prevOwner[k] !== o;
+      var circ = el("circle", { cx: cxp, cy: cyp, r: sz / 2 - 1, fill: lineColor(o, n), opacity: djSel === null || djSel === o ? 0.95 : 0.15, class: "node" }, dj);
+      if (changed && !reduce) { circ.setAttribute("r", 4); (function (c) { requestAnimationFrame(function () { c.style.transition = "r .5s"; c.setAttribute("r", sz / 2 - 1); }); })(circ); }
+      if (o === n - 1) txt(dj, cxp, cyp + 4, "¢", { anchor: "middle", size: 13, weight: 700, fill: css("--surface") });
+      (function (o) { circ.addEventListener("mouseenter", function () { if (djSel !== o) { djSel = o; drawDollar(); } }); circ.addEventListener("click", function () { pickLine(o); }); })(o);
+      coins.push(circ);
+    }
+    djPrev = owner;
+    // the receipt
+    var rx = 470, ry = 104;
+    el("rect", { x: rx, y: ry, width: 490, height: 372, rx: 12, fill: css("--surface"), stroke: css("--line") }, dj);
+    txt(dj, rx + 20, ry + 28, "Per dollar of FY27 revenue", { weight: 700, size: 13, fill: css("--ink") });
+    txt(dj, rx + 470, ry + 28, djVer === "dec" ? "Dec forecast   vs budget" : "Budget   vs Dec forecast", { anchor: "end", size: 11, fill: css("--muted") });
+    D.lines.forEach(function (l, i) {
+      var y = ry + 62 + i * 40, isE = i === n - 1;
+      var hit = el("rect", { x: rx + 10, y: y - 22, width: 470, height: 34, rx: 6, fill: djSel === i ? css("--purple-soft") : "transparent", class: "node", tabindex: "0" }, dj);
+      el("circle", { cx: rx + 28, cy: y - 5, r: 7, fill: lineColor(i, n) }, dj);
+      txt(dj, rx + 44, y, l[0], { size: 13, weight: isE ? 700 : 500, fill: css("--ink") });
+      txt(dj, rx + 360, y, D.exact[i].toFixed(1) + "c", { anchor: "end", size: 14, weight: 700, fill: isE ? css("--purple") : css("--ink") });
+      var dlt = D.exact[i] - B.exact[i], good = isE ? dlt >= 0 : dlt <= 0;
+      txt(dj, rx + 466, y, (dlt >= 0 ? "+" : "") + dlt.toFixed(1) + "c", { anchor: "end", size: 12, weight: 600, fill: Math.abs(dlt) < 0.05 ? css("--muted") : (good ? css("--green") : css("--coral")) });
+      hit.addEventListener("mouseenter", function () { if (djSel !== i) { djSel = i; drawDollar(); } });
+      hit.addEventListener("click", function () { pickLine(i); });
+      hit.addEventListener("keydown", function (e) { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); pickLine(i); } });
+    });
+    el("line", { x1: rx + 20, x2: rx + 470, y1: ry + 62 + n * 40 - 16, y2: ry + 62 + n * 40 - 16, stroke: css("--line"), "stroke-dasharray": "4 4" }, dj);
+    txt(dj, rx + 44, ry + 62 + n * 40 + 6, "Revenue " + money(D.rev) + " · EBITDA margin " + (D.exact[n - 1]).toFixed(1) + "%", { size: 12, fill: css("--muted") });
+    dj.onmouseleave = function () { var want = djPinned ? djPinIdx : null; if (djSel !== want) { djSel = want; drawDollar(); } };
+  }
+  var djPinned = false, djPinIdx = null;
+  function pickLine(i) {
+    djPinned = true; djPinIdx = i; djSel = i; drawDollar();
+    var D = djData(djVer), l = D.lines[i];
+    var rows = (DEPTS[l[0]] || []).map(function (d) { return [d[0], (d[1] / PL.dec.streams.reduce(function (s, x) { return s + x[1]; }, 0) * 100).toFixed(2) + "c · " + money(d[1])]; });
+    panel("pDj", { k: djVer === "dec" ? "Forecast Dec 26" : "Budget FY27", h: l[0] }, D.exact[i].toFixed(2) + " cents", rows.length ? rows : [["EBITDA", money(l[1])], ["Margin", D.exact[i].toFixed(1) + "%"]],
+      [l[0] === "EBITDA" ? "What is left of each dollar after every cost line. Budget keeps " + djData("bud").exact[i].toFixed(1) + " cents." : "Department split shown for December's forecast.", { where: "Costs change on Board 3; people on Board 2" }]);
+  }
+  document.getElementById("dDec").addEventListener("click", function () { djVer = "dec"; this.setAttribute("aria-pressed", "true"); document.getElementById("dBud").setAttribute("aria-pressed", "false"); drawDollar(); if (djPinned && djSel !== null) pickLine(djSel); else defaultDj(); });
+  document.getElementById("dBud").addEventListener("click", function () { djVer = "bud"; this.setAttribute("aria-pressed", "true"); document.getElementById("dDec").setAttribute("aria-pressed", "false"); drawDollar(); if (djPinned && djSel !== null) pickLine(djSel); else defaultDj(); });
+  function defaultDj() {
+    var D = djData(djVer), B = djData(djVer === "dec" ? "bud" : "dec"), n = D.lines.length;
+    panel("pDj", { k: djVer === "dec" ? "Forecast Dec 26" : "Budget FY27", h: "EBITDA per dollar of revenue" }, D.exact[n - 1].toFixed(1) + " cents",
+      [["Against " + (djVer === "dec" ? "budget" : "December"), (D.exact[n - 1] - B.exact[n - 1] >= 0 ? "+" : "") + (D.exact[n - 1] - B.exact[n - 1]).toFixed(1) + "c", D.exact[n - 1] >= B.exact[n - 1] ? "up" : "down"],
+       ["Biggest cost", "R&D " + D.exact[4].toFixed(1) + "c"], ["Sales and marketing", D.exact[2].toFixed(1) + "c"]],
+      ["Hover a line or a coin to light up its cents; click to see the departments behind it."]);
+  }
+
+  // =================================================== 4. RENEWAL CLOCK
+  var ck = document.getElementById("ck"), ckSel = null;
+  var RING = [232, 190, 148, 106];
+  function drawClock() {
+    ck.innerHTML = "";
+    var cx = 330, cy = 310, outer = 250;
+    // month sectors
+    for (var m = 0; m < 12; m++) {
+      var a0 = (m / 12) * 2 * Math.PI - Math.PI / 2, a1 = ((m + 1) / 12) * 2 * Math.PI - Math.PI / 2;
+      var fy27 = m < 4;
+      var p = "M" + cx + "," + cy + "L" + (cx + outer * Math.cos(a0)) + "," + (cy + outer * Math.sin(a0)) + "A" + outer + "," + outer + " 0 0 1 " + (cx + outer * Math.cos(a1)) + "," + (cy + outer * Math.sin(a1)) + "Z";
+      el("path", { d: p, fill: fy27 ? css("--purple-soft") : "transparent", stroke: css("--line"), "stroke-width": 1 }, ck);
+      var am = (a0 + a1) / 2;
+      txt(ck, cx + (outer + 16) * Math.cos(am), cy + (outer + 16) * Math.sin(am) + 4, MONTHS[m], { anchor: "middle", size: 11, weight: fy27 ? 700 : 500, fill: fy27 ? css("--purple") : css("--muted") });
+      // churn arc outside
+      var lost = CONTRACTS.filter(function (c) { return c.m === m; }).reduce(function (s, c) { return s + c.arr * (1 - pctOf(c)); }, 0);
+      if (lost > 0) {
+        var r0 = outer + 28, r1 = outer + 28 + Math.min(24, 4 + lost / 9000);
+        var arc = "M" + (cx + r0 * Math.cos(a0 + 0.02)) + "," + (cy + r0 * Math.sin(a0 + 0.02)) + "A" + r0 + "," + r0 + " 0 0 1 " + (cx + r0 * Math.cos(a1 - 0.02)) + "," + (cy + r0 * Math.sin(a1 - 0.02)) + "L" + (cx + r1 * Math.cos(a1 - 0.02)) + "," + (cy + r1 * Math.sin(a1 - 0.02)) + "A" + r1 + "," + r1 + " 0 0 0 " + (cx + r1 * Math.cos(a0 + 0.02)) + "," + (cy + r1 * Math.sin(a0 + 0.02)) + "Z";
+        var ar = el("path", { d: arc, fill: css("--coral"), opacity: 0.85, class: "node" }, ck);
+        (function (m, lost) { ar.addEventListener("mousemove", function (e) { showTip(e, MONTHS[m] + ": ARR expected to leave", money(lost)); }); ar.addEventListener("mouseleave", hideTip); })(m, lost);
+      }
+    }
+    RING.forEach(function (r) { el("circle", { cx: cx, cy: cy, r: r, fill: "none", stroke: css("--line"), "stroke-dasharray": "2 4" }, ck); });
+    // FY27 boundary hand
+    var ab = (4 / 12) * 2 * Math.PI - Math.PI / 2;
+    el("line", { x1: cx, y1: cy, x2: cx + outer * Math.cos(ab), y2: cy + outer * Math.sin(ab), stroke: css("--purple"), "stroke-width": 2, "stroke-dasharray": "5 4" }, ck);
+    txt(ck, cx + (outer - 60) * Math.cos(ab) + 8, cy + (outer - 60) * Math.sin(ab) - 6, "FY27 ends", { size: 11, weight: 700, fill: css("--purple") });
+    // contracts
+    var slot = {};
+    CONTRACTS.forEach(function (c) {
+      var key = c.m + "|" + c.region, k = slot[key] || 0; slot[key] = k + 1;
+      var am = ((c.m + 0.5) / 12) * 2 * Math.PI - Math.PI / 2 + (k ? 0.14 : 0), r = RING[c.region] - (k ? 12 : 0);
+      var x = cx + r * Math.cos(am), y = cy + r * Math.sin(am), p = pctOf(c), rad = 5 + Math.sqrt(c.arr / 1e4) * 1.6;
+      var colr = p >= 1 ? css("--green") : (p >= 0.8 ? css("--amber") : css("--coral"));
+      var dot = el("circle", { cx: x, cy: y, r: rad, fill: colr, stroke: ckSel === c ? css("--ink") : css("--surface"), "stroke-width": ckSel === c ? 3 : 1.5, class: "node", tabindex: "0" }, ck);
+      if (p < 1 && p > 0) el("path", { d: "M" + x + "," + (y - rad) + "A" + rad + "," + rad + " 0 " + ((1 - p) > 0.5 ? 1 : 0) + " 1 " + (x + rad * Math.sin(2 * Math.PI * (1 - p) * 0.999)) + "," + (y - rad * Math.cos(2 * Math.PI * (1 - p) * 0.999)) + "L" + x + "," + y + "Z", fill: css("--coral-soft"), opacity: 0.85, "pointer-events": "none" }, ck);
+      dot.addEventListener("mousemove", function (e) { showTip(e, c.name, money(c.arr) + " · " + MONTHS[c.m] + " · " + Math.round(p * 100) + "%"); });
+      dot.addEventListener("mouseleave", hideTip);
+      dot.addEventListener("click", function () { ckSel = c; drawClock(); clockPanel(); });
+      dot.addEventListener("keydown", function (e) { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); ckSel = c; drawClock(); clockPanel(); } });
+      if (c.arr >= 330000 || ckSel === c || p < 0.8) txt(ck, x, y - rad - 4, c.name, { anchor: "middle", size: 10, weight: 600, fill: css("--ink"), halo: true });
+    });
+    // centre
+    var total = CONTRACTS.reduce(function (s, c) { return s + c.arr; }, 0), risk = CONTRACTS.reduce(function (s, c) { return s + c.arr * (1 - pctOf(c)); }, 0);
+    var fyRisk = CONTRACTS.filter(function (c) { return c.m < 4; }).reduce(function (s, c) { return s + c.arr * (1 - pctOf(c)); }, 0);
+    el("circle", { cx: cx, cy: cy, r: 78, fill: css("--surface"), stroke: css("--line") }, ck);
+    txt(ck, cx, cy - 34, "RENEWING IN 12 MONTHS", { anchor: "middle", size: 10, weight: 700, fill: css("--muted") });
+    txt(ck, cx, cy - 10, mm(total), { anchor: "middle", size: 22, weight: 700, fill: css("--ink") });
+    txt(ck, cx, cy + 16, mm(risk) + " at risk", { anchor: "middle", size: 14, weight: 700, fill: css("--coral") });
+    txt(ck, cx, cy + 36, mm(fyRisk) + " of it in FY27", { anchor: "middle", size: 11, fill: css("--muted") });
+    // legend for rings
+    var lx = 690;
+    txt(ck, lx, 60, "RINGS, OUTSIDE IN", { size: 11, weight: 700, fill: css("--purple") });
+    REG.forEach(function (r, i) { txt(ck, lx, 84 + i * 22, (i + 1) + ". " + r, { size: 13, fill: css("--ink") }); });
+    txt(ck, lx, 200, "DOTS", { size: 11, weight: 700, fill: css("--purple") });
+    [["Renewing in full", css("--green")], ["80-99%", css("--amber")], ["Below 80%", css("--coral")]].forEach(function (l, i) { el("circle", { cx: lx + 7, cy: 220 + i * 22, r: 6, fill: l[1] }, ck); txt(ck, lx + 20, 224 + i * 22, l[0], { size: 13, fill: css("--ink") }); });
+    txt(ck, lx, 310, "Size is ARR; the pale slice in a dot", { size: 12, fill: css("--muted") });
+    txt(ck, lx, 326, "is the share expected to leave.", { size: 12, fill: css("--muted") });
+    txt(ck, lx, 360, "Shaded months are left in FY27.", { size: 12, fill: css("--muted") });
+    txt(ck, lx, 376, "The coral arc is ARR leaving that month.", { size: 12, fill: css("--muted") });
+  }
+  function clockPanel() {
+    var c = ckSel || CONTRACTS[0], p = document.getElementById("pCk"), pct = pctOf(c);
+    panel("pCk", { k: REG[c.region] + " · renews " + MONTHS[c.m], h: c.name }, money(c.arr),
+      [["AM view", Math.round(c.am * 100) + "%"], ["Leadership override", c.ovr === null ? "None" : Math.round(c.ovr * 100) + "%"], ["Renewal % used", Math.round(pct * 100) + "%"], ["ARR expected to leave", money(c.arr * (1 - pct)), pct < 1 ? "down" : ""]], []);
+    var lab = document.createElement("label"); lab.setAttribute("for", "ckSl"); lab.textContent = "Try a renewal view: " + Math.round(pct * 100) + "%"; lab.className = "note";
+    var sl = document.createElement("input"); sl.type = "range"; sl.id = "ckSl"; sl.min = "0"; sl.max = "100"; sl.step = "5"; sl.value = String(Math.round(pct * 100));
+    sl.addEventListener("input", function () { var v = Number(sl.value) / 100; if (c.ovr === null) c.am = v; else c.ovr = v; drawClock(); clockPanel(); var s2 = document.getElementById("ckSl"); if (s2) s2.focus(); });
+    p.appendChild(lab); p.appendChild(sl);
+    var w = document.createElement("p"); w.className = "where"; w.textContent = "Preview only; the live change is the AM view on Board 1"; p.appendChild(w);
+  }
+
+  // =================================================== boot
+  function boot() { setSk("view", "arr"); drawBowtie(); defaultDj(); drawDollar(); ckSel = CONTRACTS[0]; drawClock(); clockPanel(); }
+  var mq = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)");
+  if (mq && mq.addEventListener) mq.addEventListener("change", function () { drawSankey(false); drawBowtie(); drawDollar(); drawClock(); });
+  document.addEventListener("keydown", function (e) { if (e.key === "Escape") { hideTip(); skState.sel = null; defaultSkPanel(); djPinned = false; djSel = null; drawDollar(); defaultDj(); } });
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(boot); else boot();
+})();
+</script>

@@ -9,7 +9,7 @@ Builds a Pigment demo or POC app for a named prospect. It sits on top of Pigment
 
 - the client story
 - the VantagePoint look
-- a set of branded frames: a guided cockpit with click-to-explain, a review inbox, a zooming CFO story and a signature 3D view chosen for the client
+- a set of branded frames: a guided cockpit with click-to-explain, a review inbox, a zooming CFO story and a signature view chosen laterally for the client (2D is fine)
 - a demo script that teaches Mike the model, then the clicks
 - the test pass
 
@@ -33,7 +33,10 @@ The bar:
 | `assets/examples/reconomy-inbox/` | Review inbox: email-style approve or return with a reason |
 | `assets/examples/okea-board-pack-story/` | CFO story, newest: one smooth zoom curve at an even pace, tooltips and drill on every slide |
 | `assets/examples/reconomy-cfo-story/` | CFO story, first version: Prezi-style nested zoom over live numbers |
-| `assets/examples/reconomy-world/` | Signature 3D view, here a canvas globe driven by the model's Country properties |
+| `assets/examples/signature-sketches/` | Four interactive SaaS revenue sketches on one page (ARR Sankey, bowtie, dollar's journey, renewal clock): the way to offer Mike signature-view options |
+| `assets/examples/orgvue-renewal-clock/` | Signature view, 2D: renewals on a clock face, with preview and save of the renewal view |
+| `assets/examples/orgvue-dollar-journey/` | Signature view, 2D: a revenue dollar as 100 cents down to EBITDA, drill to departments |
+| `assets/examples/reconomy-world/` | Signature view, 3D: a canvas globe driven by the model's Country properties |
 | `assets/examples/trust-payments-spm-cockpit/` | An earlier complete frame to copy from |
 
 ## Two modes
@@ -121,6 +124,7 @@ Deliberate overrides of Pigment's board guidance, for demo apps only:
    - no raw metric names on screen
    - no big white space (and no grid widget wider than its columns: fit the widget to the grid, give the spare width to the chart beside it)
    - whole pounds at line level
+   - **calm, not widget-heavy** (Mike, Orgvue 3 Dec 2026): a thin divider before every section, an image tile beside every section header, and a brand banner under the nav bar (`references/boards.md`, "Dividers and imagery")
    - checked in the browser
 5. **Navigation on every board:** Back, Home, step marker ("Step 3 of 7"), Next, Guide. Demos run with the side panel closed.
 6. **Everything drillable.** On boards, every KPI and chart has a drill grid. In the frame, every headline number opens its explanation.
@@ -166,6 +170,7 @@ Deliberate overrides of Pigment's board guidance, for demo apps only:
     - a **Workflow tracker** board as the last step: progress KPI, count by status, colour-coded status heatmap, stacked bar by stage, progress by entity, and the full review-and-approve grid
     - seeded data that tells a story (one entity ahead, one behind, one item returned with a comment that ties to the variance story)
     Pattern in `references/boards.md`.
+20. **Actuals come in through a transaction list that looks and feels like the client's source system** (Mike, Orgvue 3 Dec 2026). A NetSuite client gets a NetSuite-style transaction list (a saved search: internal ID, date, period, subsidiary, account, department, vendor, memo, amount in transaction currency); HiBob gets a typical HiBob people report; Salesforce an opportunity report. For operational data (Snowflake, a CRM extract) build a list that roughly feels right. Metrics aggregate the list (`skill:creating-transaction-lists`); never load actuals straight into a metric. This is what makes the drill story work: from a P&L or KPI cell down to the lines the client recognises from their own system. Show the list on a board, in its source system's column order and names.
 19. **Every POC has a custom agent named for the client** (Mike, OKEA 23 Nov 2026: "absolutely standard for all demos going forward"). A Pigment custom agent ("<Client> <process> assistant") in AI Chats, active for every member of the app. Its instructions say who it helps and how to answer (the client's words, always say the round, period and entity, formula in words plus live values plus the board, never change data). Its knowledge is a condensed Part 1 of the demo script with that day's live numbers. It has four starters, led by the story's headline "why did X move?" question. Starter 1 is tested against the demo script before the call, and the agent has a two-minute moment in the demo. Pattern in `references/agent.md`.
 
 ## Single source of truth: the story file
@@ -284,7 +289,7 @@ Before building, write `story.json` in the client folder. Every piece of explana
 - **Demo controls** are small input metrics: lever values, phasing shifts, scenario selector. The frame writes to these through data sinks.
 - **Frame feeds:** one small metric per frame data source, shaped to exactly what the frame reads, well under 1,000 rows.
 - **Baseline:** snapshot "Demo baseline" before the first rehearsal.
-- **Loading data:** real data from cleaned files; keep the transformation script in the client folder.
+- **Loading data:** real data from cleaned files; keep the transformation script in the client folder. Actuals always land in a source-shaped transaction list first (non-negotiable 20), even when illustrative.
 - **Cheaper loads:** `set_metric_input` matches rows by the list's display property, so temporarily switch a long-named list to display a short code, load, then switch back.
 - **Illustrative earlier rounds:** put a formula on the INPUT metric, check it, then `copy_formula_as_user_inputs` to freeze it as inputs.
 - **Check the client's version blocks before loading them** and log each fix.
@@ -294,6 +299,11 @@ Before building, write `story.json` in the client folder. Every piece of explana
   - FILTER can't take a metric with dimensions the target lacks; use `IF(cond, x)[REMOVE: ...]`.
   - Text roll-ups use `[REMOVE TEXTLIST: ...]`.
   - Previous week or version: `[SELECT: Version - 1]`.
+  - Comparisons bind before + and −: write `A > (B - 6)`, never `A > B - 6` (error "cannot all be converted to Boolean").
+  - `NOT(ISDEFINED(x[SELECT: Month + n]))` returns nothing, because the result is sparse; count months with CUMULATE instead.
+  - Adding a version-less BY result to versioned metrics silently drops the version-less term: give it Version first (`IF('Is Plan', ...)`).
+  - `Metric[BY SUM: 'Mapping metric']` with a Department × Month mapping aggregated the months away; use `IF('Mapping' = 'Target list', value)[REMOVE SUM: Department]`.
+  - POWER needs its arguments' dimensions to nest; add the missing one with `[ADD: Month]`.
 
 ### Phase 4a - Boards (the VP look)
 
@@ -310,9 +320,10 @@ Read `references/boards.md` first. In short:
 
 ### Phase 4b - Frames
 
-Read `references/frames.md` first. Every POC gets the frame set ("The POC frame set"): the cockpit, a review inbox, a zooming CFO story and a signature 3D view, each with a `BRAND` block for the client. For the 3D view, offer Mike three metaphors drawn from the client's business before building; don't default to a map. Key points:
+Read `references/frames.md` first. Every POC gets the frame set ("The POC frame set"): the cockpit, a review inbox, a zooming CFO story and a signature view, each with a `BRAND` block for the client. For the signature view, show Mike three or four interactive sketches on the model's numbers in one Artifact, drawn from the client's business or the buyer's planning job. It needn't be 3D, and it must not be unrelated to the business; don't default to a map. Key points:
 - Start from the Reconomy examples (`assets/examples/reconomy-*`); the cockpit's README says which functions to lift.
 - Keep to 10 or fewer live subscriptions and no mixed value types in a source.
+- Every value in a data source must carry all its label and selector dimensions: add `[ADD: Dim]` feed metrics in `06 Frame feeds` before the first deploy (`references/frames.md`).
 - Test locally with the harness before sending. Where Python is available, build the body, config and harness with `assets/examples/frame-build-kit/`; the build refuses a body that breaks Pigment's safe-code rules.
 - **Design in an Artifact** (Mike, Nov 2026): publish the kit's `design.html` (the frame's real code on mock data) as a private Artifact and give Mike the link. He restyles it in claude.ai; pull it back with `pull_design.py` and deploy only the changed lines with `deploy_edits.py` (`references/frames.md`, "Design in an Artifact, deploy to the frame").
 - The frame is private until Mike unticks it, and the first write asks permission.
