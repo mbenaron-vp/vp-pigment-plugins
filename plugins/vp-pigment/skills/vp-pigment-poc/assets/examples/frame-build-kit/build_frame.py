@@ -196,12 +196,12 @@ if __name__ == '__main__':
           '<meta name="viewport" content="width=device-width,initial-scale=1"></head><body>\n' + page + '</body></html>\n')
 
     size = len(body.encode('utf-8'))
-    print('%s.js: %s bytes, so expect bodySizeBytes %s once deployed; %s'
-          % (NAME, format(size, ','), format(size, ','), 'lint clean' if lint else 'LINT SKIPPED'))
+    print('%s.js: %s bytes, so check the live body with verify_body.py once deployed; %s'
+          % (NAME, format(size, ','), 'lint clean' if lint else 'LINT SKIPPED'))
     print('%d data sources, %d sinks, %d bindings; wrote %s_config.json, design.html, harness.html'
           % (len(SOURCES), len(SINKS), len(BINDINGS), NAME))
     if size > 20000:
-        print('Over 20 KB: create the frame with placeholder lines and fill them with update_frame_body '
-              '(strings under 20,000 characters); later changes go through deploy_edits.py')
+        print('Over 20 KB: deploy in chunks with split_chunks.py and update_frame_body (strings under 20,000 '
+              'characters), then check with verify_body.py; later changes go through deploy_edits.py')
     for n in notes:
         print('Note: ' + n)

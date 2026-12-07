@@ -28,7 +28,7 @@ The bar:
 | `references/testing.md` | The test pass and the browser check |
 | `references/agent.md` | Building the client's custom agent: the text, filling Pigment's form, testing it, and its moment in the demo |
 | `assets/frame-test-harness.html`, `assets/serve.ps1` | Testing a frame locally without Python |
-| `assets/examples/frame-build-kit/` | Building a frame with Python: build script with Pigment's safe-code lint, mock SDK, design page for an Artifact, pull and deploy scripts |
+| `assets/examples/frame-build-kit/` | Building a frame with Python: build script with Pigment's safe-code lint, mock SDK, design page for an Artifact, pull and deploy scripts, and a body read-back check |
 | `assets/examples/reconomy-cockpit/` | The newest house-standard cockpit: branded design, submission and return workflow, process graphic, action bar. Its README says which functions to lift |
 | `assets/examples/reconomy-inbox/` | Review inbox: email-style approve or return with a reason |
 | `assets/examples/okea-board-pack-story/` | CFO story, newest: one smooth zoom curve at an even pace, tooltips and drill on every slide |

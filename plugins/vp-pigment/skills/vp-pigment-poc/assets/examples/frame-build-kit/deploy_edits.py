@@ -1,13 +1,13 @@
 """Turn a rebuilt frame body into update_frame_body edits.
 
     py -3.12 -I deploy_edits.py             -> deploy_edits.json: [{oldString, newString}, ...] to send as the
-                                               edits of one update_frame_body call, and the bodySizeBytes to expect;
-                                               a big change is split into deploy_edits_1.json, _2.json ... (one call
-                                               each, in order, checking bodySizeBytes after each)
-    py -3.12 -I deploy_edits.py --deployed  -> once Pigment confirms that size, copy the new body to deployed.js
+                                               edits of one update_frame_body call; a big change is split into
+                                               deploy_edits_1.json, _2.json ... (one call each, in order)
+    py -3.12 -I deploy_edits.py --deployed  -> once verify_body.py prints MATCH for the body read back with
+                                               search_frames, copy the new body to deployed.js
 
 deployed.js is an exact copy of the body live in Pigment; <NAME>.js is the new build. Start deployed.js with
---deployed right after create_frame, once search_frames shows the expected size. Each edit is one changed
+--deployed right after create_frame, once verify_body.py prints MATCH. Each edit is one changed
 hunk with enough context to match exactly once; the edits are simulated in order before they are written,
 and each string stays under 19,000 characters (the tool's limit is 20,000). A small design change becomes
 a few small edits instead of a full resend.
@@ -58,11 +58,11 @@ if __name__ == '__main__':
         shutil.copyfile(BODY_PATH, DEPLOYED)
         sys.exit('deployed.js now matches %s' % os.path.basename(BODY_PATH))
     if not os.path.exists(DEPLOYED):
-        sys.exit('No deployed.js yet. After create_frame (or a full update_frame) and a matching bodySizeBytes, '
+        sys.exit('No deployed.js yet. After create_frame (or a full update_frame) and a MATCH from verify_body.py, '
                  'run: py -3.12 -I deploy_edits.py --deployed')
     old, new = read(DEPLOYED), read(BODY_PATH)
     edits = make_edits(old, new) if old != new else []
-    # One update_frame_body call per batch of about 18,000 characters; check bodySizeBytes after each batch.
+    # One update_frame_body call per batch of about 18,000 characters; read the body back after the last one.
     batches, cur, size = [], [], 0
     for e in edits:
         n = len(e['oldString']) + len(e['newString'])
@@ -83,6 +83,6 @@ if __name__ == '__main__':
             json.dump(batch, f, ensure_ascii=False, indent=1)
         for e in batch:
             body = body.replace(e['oldString'], e['newString'])
-        print('%s: %d edit(s), %s characters; expect bodySizeBytes %s'
+        print('%s: %d edit(s), %s characters; body then %s bytes'
               % (name, len(batch), format(sum(len(e['oldString']) + len(e['newString']) for e in batch), ','),
                  format(len(body.encode('utf-8')), ',')))
