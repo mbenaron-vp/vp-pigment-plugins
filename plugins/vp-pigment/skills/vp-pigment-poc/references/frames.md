@@ -107,14 +107,21 @@ The explain text should match Part 1 of the demo script; both come from `story.j
 
 - Keep readable source in the client folder (`specs/<client>/frames/<name>.js`) with its config JSON. The source is the master copy; the frame in Pigment is a deployment.
 - The body is sent in full as a tool argument, so size is tokens: two 50 KB frames cost about 50k output tokens. Don't minify: Pigment's safe-code rules forbid minified frame code.
-- **A body over about 20 KB:** create the frame with unique placeholder lines (`//P1`, `//P2`, ...), then replace each with `update_frame_body` in chunks under 20,000 characters, split on line boundaries. Compare the returned `bodySizeBytes` with the local file's byte size to confirm nothing was lost.
-- **Keep non-ASCII characters as real UTF-8; never escape them.** Pigment's safe-code rules ban `\u` and `\x` escapes, so £, €, × and the en dash go into the body as the characters themselves. The live `bodySizeBytes` then equals the local file's UTF-8 byte size exactly (Reconomy, Nov 2026: 85,606 bytes both). This replaces the earlier advice to escape them and subtract the byte saving.
-- After `create_frame`, read it back with `search_frames` and compare it with the local file. Small fixes go through `update_frame_body` find-and-replace; mirror them in the local file.
+- **A body over about 20 KB:** create the frame with unique placeholder lines (`//P1`, `//P2`, ...), then replace each with `update_frame_body` in chunks under 20,000 characters, split on line boundaries. Read the body back and compare hashes (below) to confirm nothing was lost.
+- **Keep non-ASCII characters as real UTF-8; never escape them.** Pigment's safe-code rules ban `\u` and `\x` escapes, so £, €, × and the en dash go into the body as the characters themselves. The live body then has exactly the local file's UTF-8 bytes (Reconomy, Nov 2026: 85,606 bytes both). This replaces the earlier advice to escape them and subtract the byte saving.
+- After `create_frame`, read it back with `search_frames` and compare it with the local file (`verify_body.py`, below). Small fixes go through `update_frame_body` find-and-replace; mirror them in the local file.
 - **Changing bindings, sources or sinks on a big frame** (Reconomy v4, 122 KB):
   1. Send `update_frame` with the full config and a placeholder body of unique markers, one per chunk (`/*@@P01@@*/` ...).
   2. Fill each marker with `update_frame_body`, one chunk of about 15,000 characters per call.
-  3. Work out the expected running `bodySizeBytes` after each chunk before you start, and check every reply against it. Chunks are retyped into the tool call, so typos happen: a 4-byte excess caught one, fixed with one more edit.
-- **Prove the live body is byte-identical**, because an equal-length typo passes the size check:
+  3. Once the last chunk is in, read the body back and compare hashes (below). Chunks are retyped into the tool call, so typos happen: on Reconomy one chunk came out 4 bytes too long, fixed with one more edit.
+- **Read the body back and compare hashes.** `search_frames` no longer returns `bodySizeBytes` (Dec 2026), so there is no size to check, and a hash also catches an equal-length typo that a size check would pass:
+  1. After the last chunk, call `search_frames` with the frame id. The body is too big to show inline, so Claude Code saves the result to a file and gives its path.
+  2. Run the build kit's `verify_body.py` (`assets/examples/frame-build-kit/`): `py -3.12 -I verify_body.py <saved result file> <local body.js>`. It prints both byte sizes and the first 12 hex characters of each SHA-256, then MATCH. If they differ, it prints the first differing spot from both sides and any `/*@@P..@@*/` markers still in the live body.
+  3. Fix any difference with one `update_frame_body` edit and run it again until it prints MATCH. A marker left over means its chunk was never sent.
+  4. Run `py -3.12 -I deploy_edits.py --deployed` so `deployed.js` follows the live body.
+
+  Norconsult (7 Dec 2026): the cockpit (114,337 bytes, 8 chunks) and the consultant's year (58,474 bytes, 4 chunks) both matched first time.
+- **Fallback: hash the body in the frame editor**, if the read-back can't be saved to a file:
   1. Open `.../frames/<id>/edit` in Chrome and click the `</>` code view. The body is the page's first `textarea`.
   2. Hash it in the page with `crypto.subtle.digest('SHA-256', new TextEncoder().encode(text))` and compare it with the local file's SHA-256 inside the page, returning only true or false: the Chrome extension blocks long hex output.
   3. Close the code view without saving.
@@ -154,7 +161,7 @@ Where Python is available (`py -3.12` on Mike's machine since Nov 2026), build t
 What the build script checks before writing anything:
 - the placeholder was replaced, and the body passes `lint_frame`, a line-by-line check against Pigment's safe-code rules. It blocks fetch, XHR and WebSocket; storage APIs, `@import` and `url()`; postMessage and `window.top`/`parent`; eval, `new Function`, dynamic import and `document.write`; `location`, external URLs, `\u`/`\x` escapes, `atob`/`fromCharCode`, `<script` in markup, `javascript:` and Workers; and inline `on*=` handlers, `history.pushState`, string timers and `Proxy`/`Reflect`. `--no-lint` exists only to rebuild an old deployed baseline that predates the lint.
 - every data source name and every sink name in the config appears in the body as a quoted string, so a renamed source fails the build, not the live frame
-- it prints the body's UTF-8 byte size, which is the `bodySizeBytes` to expect, and the source, sink and binding counts
+- it prints the body's UTF-8 byte size, and the source, sink and binding counts
 
 What the mock SDK does:
 - **One data generator per source**, computed from a small in-memory input state that the sinks write to, so a lever visibly moves the numbers it should.
@@ -203,11 +210,11 @@ Rules the design must keep (Pigment's frame rules: `pigment:building-pigment-fra
 2. Run `py -3.12 -I deploy_edits.py`. It diffs `deployed.js` (an exact copy of the live body) against the new body and writes `deploy_edits.json`:
    - one edit per changed hunk, with context added until each `oldString` is unique in the live body
    - simulated in order before it is written, each string under 19,000 characters (the tool's limit is 20,000)
-   - it prints the `bodySizeBytes` to expect
+   - it prints the body's byte size after the edits
 3. Send the file's contents as the `edits` of one `update_frame_body` call. The call is all or nothing: if one edit doesn't match, nothing changes.
-   - A big change is split into `deploy_edits_1.json`, `deploy_edits_2.json`, ... of about 18,000 characters each. Send one call per file in order and check `bodySizeBytes` against the size printed for that batch before sending the next. The OKEA story upgrade went out as 52 edits in 3 batches and matched to the byte.
-   - Every edit keeps at least one line of context. A pure deletion with none (old line, new empty string) leaves a blank line behind, so the size check fails.
-4. Once Pigment's `bodySizeBytes` matches, run `py -3.12 -I deploy_edits.py --deployed` so `deployed.js` follows the live body. Start `deployed.js` the same way right after `create_frame`, once `search_frames` shows the expected size.
+   - A big change is split into `deploy_edits_1.json`, `deploy_edits_2.json`, ... of about 18,000 characters each. Send one call per file, in order, and read the body back once after the last one. The OKEA story upgrade went out as 52 edits in 3 batches and matched to the byte.
+   - Every edit keeps at least one line of context. A pure deletion with none (old line, new empty string) leaves a blank line behind, so the read-back fails.
+4. Read the body back with `search_frames` and run `verify_body.py` against the new build ("Read the body back and compare hashes" above). Once it prints MATCH, run `py -3.12 -I deploy_edits.py --deployed` so `deployed.js` follows the live body. Start `deployed.js` the same way right after `create_frame`, once `verify_body.py` prints MATCH.
 5. `update_frame_body` starts a new draft, so Mike publishes again.
 
 Evidence from Reconomy (22 Nov 2026):
@@ -305,7 +312,7 @@ One cockpit is the minimum. Mike wants a **set of frames per POC**, each in the 
 
   Drop the circle's outline loop and the holes the coloured shapes leave in the base layer: the circle covers them. Use a `viewBox` cropped to the opaque pixels.
 - **Check it before building:** render the SVG beside both originals at 5x, on white and on the dark header colour, and look at every edge.
-- **Check the deploy:** build each frame and check its header in the harness. Deploy with `update_frame_body` and compare `bodySizeBytes` with the build.
+- **Check the deploy:** build each frame and check its header in the harness. Deploy with `update_frame_body` and check the live body against the build with `verify_body.py`.
 
 **Design each one in an Artifact first** ("Design in an Artifact, deploy to the frame" above), and deploy only when Mike says "send it".
 
@@ -387,7 +394,7 @@ How the Reconomy globe is built, reusable for any model with a Country property:
 
 - **Build in parallel:** one forked agent per frame, each in its own folder (`frames/<name>/`) with its own copied mock SDK and build script (importing `lint_frame` from the shared one). Each uses its own browser-pane and Chrome tabs, because siblings share the pane, and publishes its own private Artifact.
 - **Look up list-property technical names** for ListProperty bindings with `get_list_items` and `extraPropertyFriendlyNames`: the response's `columns[].technicalName` holds them (e.g. `_loop_17PFVA`, `country_Z2FTY4`). `search_metrics_and_lists` doesn't return them.
-- **Deploy with fresh general-purpose agents, one per frame.** First run `assets/examples/frame-build-kit/split_chunks.py <body.js> <out>`: it writes ~15k-character chunks, a marker placeholder and `expected.json` (the running `bodySizeBytes` after each chunk, plus the SHA-256). Each agent then runs `create_frame` with the placeholder and the config, fills each chunk, and stops to fix any size mismatch before going on. Finish with the hash check from the frame editor's code view.
+- **Deploy with background agents, one per frame, so the chunks fill in parallel.** First run `assets/examples/frame-build-kit/split_chunks.py <body.js> <out>`: it writes ~15k-character chunks, a marker placeholder and `expected.json` (byte sizes and the SHA-256). Each agent then runs `create_frame` with the placeholder and the config and fills the chunks in order. Brief each one to `cat` each chunk file and pass it verbatim as `newString`, with that chunk's marker as `oldString`: the Read tool adds line numbers, which would end up in the body. Finish with the read-back for each frame (`search_frames`, then `verify_body.py`). On Norconsult (7 Dec 2026) two agents filled 12 chunks (172 KB) in about 9 minutes, and both bodies matched first time.
 
 ## Drill everywhere (Mike, FRP 17 Nov 2026)
 
